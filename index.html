@@ -11,12 +11,12 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .header img{height:32px}
 .header-divider{width:1px;height:24px;background:#333}
 .header-title{font-size:13px;color:#888}
-.tab-nav{display:flex;gap:0;border-bottom:1px solid #222;padding:0 24px;background:#111}
-.tab-nav-btn{padding:14px 20px;font-size:13px;cursor:pointer;border:none;background:transparent;color:#666;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab-nav{display:flex;gap:0;border-bottom:1px solid #222;padding:0 24px;background:#111;overflow-x:auto}
+.tab-nav-btn{padding:14px 20px;font-size:13px;cursor:pointer;border:none;background:transparent;color:#666;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;flex-shrink:0}
 .tab-nav-btn.active{color:#a855f7;border-bottom:2px solid #a855f7;font-weight:500}
 .tab-page{display:none}.tab-page.active{display:block}
 
-/* SAC FORM */
+/* FORMS */
 .container{padding:32px 24px;max-width:640px;margin:0 auto}
 .form-card{background:#111;border:1px solid #222;border-radius:16px;padding:2rem}
 .form-header{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid #222}
@@ -40,6 +40,8 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .msg-ok{background:#0d2a1a;border:1px solid #166534;color:#4ade80}
 .msg-erro{background:#2a0d0d;border:1px solid #991b1b;color:#f87171}
 .tag{display:inline-block;background:#1a1a2e;color:#a855f7;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;margin-bottom:8px}
+.tag-critico{background:#2a1010;color:#f87171}
+.section-title{font-size:11px;font-weight:600;color:#7c3aed;text-transform:uppercase;letter-spacing:0.8px;margin:1.25rem 0 0.75rem;padding-top:1rem;border-top:1px solid #1a1a1a}
 
 /* ESTORNOS */
 .est-container{padding:32px 24px;max-width:640px;margin:0 auto}
@@ -74,8 +76,6 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .painel-topbar h2{font-size:18px;font-weight:600}
 .painel-refresh{padding:6px 14px;font-size:12px;border:1px solid #333;border-radius:20px;background:transparent;color:#888;cursor:pointer;transition:all .15s}
 .painel-refresh:hover{color:#fff;border-color:#555}
-
-/* FILTRO DE DATAS */
 .filtro-bar{background:#111;border:1px solid #222;border-radius:12px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .filtro-bar label{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
 .filtro-atalhos{display:flex;gap:6px;flex-wrap:wrap}
@@ -90,8 +90,9 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .filtro-aplicar{padding:5px 14px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;border-radius:8px;cursor:pointer;transition:opacity .15s}
 .filtro-aplicar:hover{opacity:0.85}
 .filtro-periodo-label{font-size:11px;color:#444;white-space:nowrap}
-
 .cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.cards-grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.cards-grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
 .p-card{background:#111;border:1px solid #222;border-radius:12px;padding:16px 20px}
 .p-card .lbl{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
 .p-card .val{font-size:28px;font-weight:600}
@@ -100,6 +101,8 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .p-card.green .val{color:#4ade80}
 .p-card.amber .val{color:#fbbf24}
 .p-card.red .val{color:#f87171}
+.p-card.cyan .val{color:#22d3ee}
+.p-card.orange .val{color:#fb923c}
 .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
 .p-chart{background:#111;border:1px solid #222;border-radius:12px;padding:16px 20px}
 .p-chart h4{font-size:12px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
@@ -111,41 +114,6 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .bar-fill.amber{background:linear-gradient(90deg,#d97706,#fbbf24)}
 .bar-fill.red{background:linear-gradient(90deg,#dc2626,#f87171)}
 .bar-count{font-size:12px;color:#666;min-width:20px;text-align:right}
-.bar-valor{font-size:11px;color:#444;min-width:70px;text-align:right}
-
-/* GRÁFICO MÊS A MÊS */
-.mensal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
-.mensal-chart-wrap{display:flex;flex-direction:column;gap:8px}
-.mes-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.mes-label{font-size:12px;color:#888;min-width:64px;white-space:nowrap}
-.mes-bars{flex:1;display:flex;flex-direction:column;gap:3px}
-.mes-bar-qty{height:10px;border-radius:3px;background:linear-gradient(90deg,#7c3aed,#a855f7);transition:width .6s;min-width:2px}
-.mes-bar-val{height:10px;border-radius:3px;background:linear-gradient(90deg,#0e7490,#22d3ee);transition:width .6s;min-width:2px}
-.mes-nums{display:flex;flex-direction:column;gap:3px;min-width:72px;text-align:right}
-.mes-num-qty{font-size:11px;color:#a855f7;font-weight:500}
-.mes-num-val{font-size:11px;color:#22d3ee}
-.legenda-bar{display:flex;gap:16px;margin-bottom:12px}
-.legenda-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#555}
-.legenda-dot{width:10px;height:6px;border-radius:3px}
-.legenda-dot.purple{background:linear-gradient(90deg,#7c3aed,#a855f7)}
-.legenda-dot.cyan{background:linear-gradient(90deg,#0e7490,#22d3ee)}
-
-/* MOTIVOS ESTORNO */
-.motivos-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.motivos-header h4{font-size:12px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:0.5px}
-.motivo-pct{font-size:11px;color:#333}
-.motivo-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.motivo-rank{font-size:10px;font-weight:700;color:#333;min-width:16px;text-align:center}
-.motivo-label{font-size:12px;color:#888;min-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.motivo-bar-wrap{flex:1;background:#1a1a1a;border-radius:4px;height:8px;overflow:hidden}
-.motivo-bar-fill{height:8px;border-radius:4px;transition:width .5s}
-.motivo-colors{--c0:linear-gradient(90deg,#7c3aed,#a855f7);--c1:linear-gradient(90deg,#0e7490,#22d3ee);--c2:linear-gradient(90deg,#d97706,#fbbf24);--c3:linear-gradient(90deg,#dc2626,#f87171);--c4:linear-gradient(90deg,#059669,#4ade80)}
-.motivo-count{font-size:12px;color:#666;min-width:20px;text-align:right}
-.motivo-pct-inline{font-size:10px;color:#333;min-width:32px;text-align:right}
-
-.filtro-mensal-btn{padding:4px 12px;font-size:11px;border:1px solid #2a2a2a;border-radius:20px;background:transparent;color:#555;cursor:pointer;transition:all .15s}
-.filtro-mensal-btn:hover{color:#fff;border-color:#444}
-.filtro-mensal-btn.ativo{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .sub-tab-btn{padding:10px 18px;font-size:13px;cursor:pointer;border:none;background:transparent;color:#555;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
 .sub-tab-btn.active{color:#a855f7;border-bottom:2px solid #a855f7;font-weight:500}
 .sub-tab-btn:hover{color:#888}
@@ -166,16 +134,45 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .pb-pendente{background:#2a1a0d;color:#fb923c}
 .pb-pago{background:#0d2a1a;color:#4ade80}
 .pb-recusado{background:#2a0d0d;color:#f87171}
+.pb-liberado{background:#0d1a2a;color:#22d3ee}
+.pb-atrasado{background:#2a0d0d;color:#f87171}
 .p-loading{text-align:center;padding:3rem;color:#333;font-size:13px}
 .p-sem-dados{text-align:center;padding:2rem;color:#333;font-size:13px;font-style:italic}
 
-/* TABELA ESTORNOS DETALHADA */
-.tbl-estornos-wrap{margin-top:24px}
+/* SEMÁFORO DE PRAZO */
+.prazo-ok{color:#4ade80;font-weight:500}
+.prazo-alerta{color:#fbbf24;font-weight:500}
+.prazo-atrasado{color:#f87171;font-weight:600}
+.prazo-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.prazo-dot.ok{background:#4ade80}
+.prazo-dot.alerta{background:#fbbf24}
+.prazo-dot.atrasado{background:#f87171}
+
+/* CONFIGURAÇÕES */
+.config-container{padding:32px 24px;max-width:800px;margin:0 auto}
+.config-section{background:#111;border:1px solid #222;border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+.config-section h3{font-size:15px;font-weight:600;color:#fff;margin-bottom:4px}
+.config-section p{font-size:12px;color:#555;margin-bottom:1.25rem}
+.config-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.config-tag{display:flex;align-items:center;gap:6px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;padding:5px 10px 5px 12px;font-size:13px;color:#ccc}
+.config-tag button{background:transparent;border:none;color:#555;cursor:pointer;font-size:14px;line-height:1;padding:0 2px;transition:color .15s}
+.config-tag button:hover{color:#f87171}
+.config-add-row{display:flex;gap:8px}
+.config-add-row input{flex:1;padding:8px 12px;font-size:13px;border:1px solid #222;border-radius:8px;background:#0a0a0a;color:#fff;font-family:inherit}
+.config-add-row input:focus{outline:none;border-color:#7c3aed}
+.config-add-btn{padding:8px 16px;font-size:13px;font-weight:600;background:#1e1033;border:1px solid #7c3aed;color:#a855f7;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.config-add-btn:hover{background:#2a1a4a}
+.config-save-btn{width:100%;padding:11px;font-size:14px;font-weight:600;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:1rem;transition:opacity .15s}
+.config-save-btn:hover{opacity:0.9}
+.config-msg{display:none;border-radius:8px;padding:10px 14px;font-size:13px;margin-top:0.75rem}
+.config-msg-ok{background:#0d2a1a;border:1px solid #166534;color:#4ade80}
+
+/* MOTIVOS MENSAL */
+.coresMotivoHex{--c0:#7c3aed;--c1:#0e9488;--c2:#d97706;--c3:#dc2626;--c4:#059669}
 
 @media(max-width:900px){
-  .cards-grid{grid-template-columns:repeat(2,1fr)}
+  .cards-grid,.cards-grid-5,.cards-grid-6{grid-template-columns:repeat(2,1fr)}
   .charts-grid{grid-template-columns:1fr}
-  .mensal-grid{grid-template-columns:1fr}
   .filtro-bar{flex-direction:column;align-items:flex-start}
   .filtro-sep{display:none}
 }
@@ -192,10 +189,14 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 <div class="tab-nav">
   <button class="tab-nav-btn active" onclick="trocarTab('sac')">Formulário SAC</button>
   <button class="tab-nav-btn" onclick="trocarTab('estornos')">Estornos & Reembolsos</button>
+  <button class="tab-nav-btn" onclick="trocarTab('criticos')">⚠️ Clientes Críticos</button>
   <button class="tab-nav-btn" onclick="trocarTab('painel')">Painel</button>
+  <button class="tab-nav-btn" onclick="trocarTab('config')">⚙️ Configurações</button>
 </div>
 
-<!-- ABA SAC -->
+<!-- ════════════════════════════════════════════════════════
+     ABA SAC
+════════════════════════════════════════════════════════ -->
 <div id="tab-sac" class="tab-page active">
 <div class="container">
 <div class="form-card">
@@ -204,22 +205,17 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
     <h2>Solicitação de back-office</h2>
     <p>Preencha e envie — o back-office processa em até 2h</p>
   </div>
-
-  <!-- Tipo de solicitação -->
   <div class="field">
     <label>Tipo de solicitação</label>
-    <div class="tipo-grid">
+    <div class="tipo-grid" id="sac-tipos-grid">
       <button class="tipo-btn sel" onclick="selTipo(this)">Emissão de reversa</button>
       <button class="tipo-btn" onclick="selTipo(this)">Chamado Mandaê</button>
       <button class="tipo-btn" onclick="selTipo(this)">Chamado PEX</button>
       <button class="tipo-btn" onclick="selTipo(this)">Chamado Melhor Envio</button>
       <button class="tipo-btn" onclick="selTipo(this)">Acompanhamento</button>
-      
       <button class="tipo-btn" onclick="selTipo(this)">Outro</button>
     </div>
   </div>
-
-  <!-- Nº do pedido + Canal -->
   <div class="field-row">
     <div class="field">
       <label>Nº do pedido *</label>
@@ -239,8 +235,6 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
       </select>
     </div>
   </div>
-
-  <!-- Nome do cliente + Contato (NOVA ORGANIZAÇÃO) -->
   <div class="field-row">
     <div class="field">
       <label>Nome do cliente *</label>
@@ -248,35 +242,23 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
     </div>
     <div class="field">
       <label>Contato</label>
-      <input type="text" id="f-contato" name="contato" placeholder="E-mail ou Telefone">
+      <input type="text" id="f-contato" placeholder="E-mail ou Telefone">
     </div>
   </div>
-
-  <!-- Atendente (linha própria, metade da largura) -->
   <div class="field-row">
     <div class="field">
       <label>Atendente *</label>
-      <select id="f-atendente">
-        <option value="">Selecione...</option>
-        <option>Roseane</option>
-        <option>Sarah</option>
-        <option>Larissa</option>
-        <option>Rafaela</option>
-      </select>
+      <select id="f-atendente"></select>
     </div>
     <div class="field">
       <label>Prazo do canal</label>
       <input type="date" id="f-prazo">
     </div>
   </div>
-
-  <!-- Motivo / descrição -->
   <div class="field">
     <label>Motivo / descrição</label>
     <textarea id="f-obs" placeholder="Descreva brevemente o problema..."></textarea>
   </div>
-
-  <!-- SLA -->
   <div class="field">
     <label>SLA esperado</label>
     <select id="f-sla">
@@ -287,7 +269,6 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
       <option value="48h">48h — caso complexo</option>
     </select>
   </div>
-
   <button class="submit-btn" id="btn-enviar" onclick="enviarForm()">Enviar solicitação</button>
   <div class="msg msg-ok" id="msg-ok">✅ Solicitação enviada com sucesso!</div>
   <div class="msg msg-erro" id="msg-erro">❌ Preencha todos os campos obrigatórios.</div>
@@ -295,7 +276,9 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 </div>
 </div>
 
-<!-- ABA ESTORNOS -->
+<!-- ════════════════════════════════════════════════════════
+     ABA ESTORNOS
+════════════════════════════════════════════════════════ -->
 <div id="tab-estornos" class="tab-page">
 <div class="est-container">
 <div class="est-card">
@@ -303,13 +286,7 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
   <div class="est-row">
     <div class="est-field">
       <label>Solicitante *</label>
-      <select id="e-solicitante">
-        <option value="">Selecione...</option>
-        <option>Sarah</option>
-        <option>Larissa</option>
-        <option>Roseane</option>
-        <option>Rafaela</option>
-      </select>
+      <select id="e-solicitante"></select>
     </div>
     <div class="est-field">
       <label>Motivo *</label>
@@ -348,10 +325,8 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
       <label>Tipo de Chave Pix *</label>
       <select id="e-tipo-pix">
         <option value="">Selecione...</option>
-        <option>CPF</option>
-        <option>CNPJ</option>
-        <option>E-mail</option>
-        <option>Telefone</option>
+        <option>CPF</option><option>CNPJ</option>
+        <option>E-mail</option><option>Telefone</option>
         <option>Chave aleatória</option>
       </select>
     </div>
@@ -366,18 +341,9 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
   </div>
   <div class="est-section-title">Dados bancários (opcional)</div>
   <div class="est-row-3">
-    <div class="est-field">
-      <label>Banco</label>
-      <input type="text" id="e-banco" placeholder="Ex: Nubank">
-    </div>
-    <div class="est-field">
-      <label>Agência</label>
-      <input type="text" id="e-agencia" placeholder="0001">
-    </div>
-    <div class="est-field">
-      <label>Conta</label>
-      <input type="text" id="e-conta" placeholder="00000-0">
-    </div>
+    <div class="est-field"><label>Banco</label><input type="text" id="e-banco" placeholder="Ex: Nubank"></div>
+    <div class="est-field"><label>Agência</label><input type="text" id="e-agencia" placeholder="0001"></div>
+    <div class="est-field"><label>Conta</label><input type="text" id="e-conta" placeholder="00000-0"></div>
   </div>
   <div class="est-field">
     <label>CPF/CNPJ do titular</label>
@@ -403,7 +369,124 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 </div>
 </div>
 
-<!-- ABA PAINEL -->
+<!-- ════════════════════════════════════════════════════════
+     ABA CLIENTES CRÍTICOS
+════════════════════════════════════════════════════════ -->
+<div id="tab-criticos" class="tab-page">
+<div class="container" style="max-width:680px">
+<div class="form-card">
+  <div class="form-header">
+    <span class="tag tag-critico">⚠️ Crítico</span>
+    <h2>Registro de Cliente Crítico</h2>
+    <p>Casos que exigem acompanhamento prioritário e ação com prazo definido</p>
+  </div>
+
+  <!-- Responsáveis -->
+  <div class="section-title">Responsabilidades</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Responsável pela solicitação *</label>
+      <select id="cc-solicitante"></select>
+    </div>
+    <div class="field">
+      <label>Outro solicitante</label>
+      <input type="text" id="cc-solicitante-outro" placeholder="Se não estiver na lista...">
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Responsável pela ação / acompanhamento *</label>
+      <select id="cc-responsavel"></select>
+    </div>
+    <div class="field">
+      <label>Outro responsável</label>
+      <input type="text" id="cc-responsavel-outro" placeholder="Se não estiver na lista...">
+    </div>
+  </div>
+
+  <!-- Dados do caso -->
+  <div class="section-title">Dados do caso</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Nº do pedido</label>
+      <input type="text" id="cc-pedido" placeholder="Ex: 123456789">
+    </div>
+    <div class="field">
+      <label>OS (Ordem de Serviço)</label>
+      <input type="text" id="cc-os" placeholder="Ex: OS-000015">
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Nome do cliente</label>
+      <input type="text" id="cc-cliente" placeholder="Nome completo">
+    </div>
+    <div class="field">
+      <label>Canal</label>
+      <select id="cc-canal">
+        <option value="">Selecione...</option>
+        <option>Mercado Livre</option>
+        <option>Shopee</option>
+        <option>KaBuM</option>
+        <option>WhatsApp</option>
+        <option>Reclame Aqui</option>
+        <option>Site</option>
+        <option>E-Mail</option>
+        <option>TikTok Shop</option>
+        <option>Outro</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Motivo e Ação -->
+  <div class="field">
+    <label>Motivo *</label>
+    <input type="text" id="cc-motivo" placeholder="Descreva o motivo do caso crítico..." list="sugestoes-motivo" autocomplete="off">
+    <datalist id="sugestoes-motivo">
+      <option value="Produto com defeito recorrente"></option>
+      <option value="Reclamação no Reclame Aqui"></option>
+      <option value="Ameaça de chargeback"></option>
+      <option value="Cliente aguardando há mais de 7 dias"></option>
+      <option value="Extravio confirmado pela transportadora"></option>
+      <option value="Troca não concluída"></option>
+      <option value="Reembolso pendente há mais de 5 dias"></option>
+      <option value="Cliente com múltiplos contatos sem resolução"></option>
+    </datalist>
+  </div>
+  <div class="field">
+    <label>Ação a ser tomada *</label>
+    <textarea id="cc-acao" placeholder="Descreva a ação prevista para resolução..." style="min-height:90px;" list="sugestoes-acao"></textarea>
+  </div>
+
+  <!-- Prazos -->
+  <div class="section-title">Prazos e envio</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Sair até (prazo de resolução) *</label>
+      <input type="date" id="cc-sair-ate">
+    </div>
+    <div class="field">
+      <label>Enviar solicitação para área responsável até</label>
+      <input type="date" id="cc-envio-ate">
+    </div>
+  </div>
+  <div class="field">
+    <label>Observações adicionais</label>
+    <textarea id="cc-obs" placeholder="Contexto extra, histórico do caso, links relevantes..."></textarea>
+  </div>
+
+  <button class="submit-btn" id="cc-btn" onclick="enviarCritico()" style="background:linear-gradient(135deg,#991b1b,#dc2626)">
+    ⚠️ Registrar caso crítico
+  </button>
+  <div class="msg msg-ok" id="cc-msg-ok">✅ Caso crítico registrado com sucesso!</div>
+  <div class="msg msg-erro" id="cc-msg-erro">❌ Preencha os campos obrigatórios: solicitante, responsável, motivo, ação e prazo.</div>
+</div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     ABA PAINEL
+════════════════════════════════════════════════════════ -->
 <div id="tab-painel" class="tab-page">
 <div class="painel-container">
 
@@ -420,14 +503,11 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
   </div>
 
   <div id="p-conteudo-wrap" style="display:none">
-
-    <!-- TOPBAR -->
     <div class="painel-topbar">
       <h2>Painel de indicadores</h2>
       <button class="painel-refresh" onclick="aplicarFiltroECarregar()">↻ Atualizar</button>
     </div>
 
-    <!-- FILTRO DE DATAS -->
     <div class="filtro-bar">
       <label>Período</label>
       <div class="filtro-atalhos">
@@ -451,25 +531,22 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
     <div id="p-loading" class="p-loading">Carregando indicadores...</div>
     <div id="p-conteudo" style="display:none">
 
-      <!-- SUB-ABAS SAC / ESTORNOS -->
+      <!-- SUB-ABAS -->
       <div style="display:flex;gap:0;border-bottom:1px solid #222;margin-bottom:20px">
         <button class="sub-tab-btn active" onclick="trocarSubTab('estornos',this)">📊 Estornos</button>
-        <button class="sub-tab-btn" onclick="trocarSubTab('sac',this)">🎧 SAC</button>
+        <button class="sub-tab-btn" onclick="trocarSubTab('sac',this)">🎧 SAC Back-office</button>
+        <button class="sub-tab-btn" onclick="trocarSubTab('criticos',this)">⚠️ Clientes Críticos</button>
       </div>
 
-      <!-- SUB-ABA ESTORNOS -->
+      <!-- ── SUB-ABA ESTORNOS ── -->
       <div id="subtab-estornos" class="sub-tab-page">
-
-        <!-- CARDS ESTORNOS -->
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+        <div class="cards-grid-5">
           <div class="p-card purple"><div class="lbl">Total Estornos</div><div class="val" id="p-est-total">0</div><div class="sub">registros</div></div>
           <div class="p-card amber"><div class="lbl">Pendentes</div><div class="val" id="p-est-pend">0</div><div class="sub">estornos</div></div>
           <div class="p-card green"><div class="lbl">Pagos</div><div class="val" id="p-est-conc">0</div><div class="sub">estornos</div></div>
           <div class="p-card red"><div class="lbl">Recusados</div><div class="val" id="p-est-rec">0</div><div class="sub">estornos</div></div>
           <div class="p-card purple"><div class="lbl">Valor total</div><div class="val" id="p-est-valor" style="font-size:18px">R$ 0</div><div class="sub">em estornos</div></div>
         </div>
-
-        <!-- MOTIVOS POR MÊS -->
         <div class="p-chart" style="margin-bottom:16px">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
             <h4>Principais motivos por mês</h4>
@@ -477,8 +554,6 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
           </div>
           <div id="p-motivos-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
         </div>
-
-        <!-- GRÁFICO MENSAL -->
         <div class="p-chart" style="margin-bottom:16px">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
             <h4>Estornos por mês — quantidade e valor</h4>
@@ -503,11 +578,9 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
             </div>
           </div>
           <div style="position:relative;width:100%;height:260px">
-            <canvas id="chartMensal" role="img" aria-label="Gráfico de estornos por mês">Carregando...</canvas>
+            <canvas id="chartMensal"></canvas>
           </div>
         </div>
-
-        <!-- TABELA ESTORNOS -->
         <div class="tbl-recentes">
           <div class="tbl-recentes-header">
             <h4>Estornos no período</h4>
@@ -515,37 +588,41 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
           </div>
           <div style="overflow-x:auto">
             <table class="p-tbl">
-              <thead><tr>
-                <th>Data</th><th>Pedido</th><th>Cliente</th>
-                <th>Motivo</th><th>Valor</th><th>Solicitante</th><th>Status</th>
-              </tr></thead>
+              <thead><tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Motivo</th><th>Valor</th><th>Solicitante</th><th>Status</th></tr></thead>
               <tbody id="p-est-tbody"></tbody>
             </table>
           </div>
         </div>
+      </div>
 
-      </div><!-- /subtab-estornos -->
-
-      <!-- SUB-ABA SAC -->
+      <!-- ── SUB-ABA SAC ── -->
       <div id="subtab-sac" class="sub-tab-page" style="display:none">
-
-        <!-- CARDS SAC -->
+        <!-- CARDS SAC EXPANDIDOS -->
         <div class="cards-grid" style="margin-bottom:20px">
           <div class="p-card purple"><div class="lbl">Total SAC</div><div class="val" id="p-total">0</div><div class="sub">solicitações</div></div>
           <div class="p-card amber"><div class="lbl">Em aberto</div><div class="val" id="p-aberto">0</div><div class="sub">pendentes</div></div>
           <div class="p-card green"><div class="lbl">Resolvidos</div><div class="val" id="p-resolvido">0</div><div class="sub">casos</div></div>
-          <div class="p-card green"><div class="lbl">Dentro do SLA</div><div class="val" id="p-sla">—</div><div class="sub">1ª ação</div></div>
+          <div class="p-card green"><div class="lbl">% Resolvidos</div><div class="val" id="p-pct-resolvido">—</div><div class="sub">do total</div></div>
         </div>
-
-        <!-- GRÁFICOS SAC -->
+        <div class="cards-grid" style="margin-bottom:20px">
+          <div class="p-card cyan"><div class="lbl">Dentro do SLA</div><div class="val" id="p-sla">—</div><div class="sub">1ª ação</div></div>
+          <div class="p-card amber"><div class="lbl">Ag. retorno</div><div class="val" id="p-ag-retorno">0</div><div class="sub">casos</div></div>
+          <div class="p-card red"><div class="lbl">Cancelados</div><div class="val" id="p-cancelados">0</div><div class="sub">casos</div></div>
+          <div class="p-card purple"><div class="lbl">Em andamento</div><div class="val" id="p-andamento">0</div><div class="sub">casos</div></div>
+        </div>
         <div class="charts-grid">
           <div class="p-chart"><h4>Por atendente</h4><div id="p-atendente"></div></div>
           <div class="p-chart"><h4>Por canal</h4><div id="p-canal"></div></div>
-          <div class="p-chart"><h4>Por tipo</h4><div id="p-tipo"></div></div>
+          <div class="p-chart"><h4>Por tipo de solicitação</h4><div id="p-tipo"></div></div>
           <div class="p-chart"><h4>Por status</h4><div id="p-status"></div></div>
         </div>
-
-        <!-- TABELA SAC -->
+        <!-- GRÁFICO MENSAL SAC -->
+        <div class="p-chart" style="margin-bottom:20px">
+          <h4>Solicitações por mês</h4>
+          <div style="position:relative;width:100%;height:220px">
+            <canvas id="chartMensalSAC"></canvas>
+          </div>
+        </div>
         <div class="tbl-recentes">
           <div class="tbl-recentes-header">
             <h4>Últimas solicitações SAC</h4>
@@ -553,90 +630,267 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
           </div>
           <div style="overflow-x:auto">
             <table class="p-tbl">
-              <thead><tr>
-                <th>Data/Hora</th><th>Pedido</th><th>Canal</th>
-                <th>Tipo</th><th>Atendente</th><th>Status</th>
-              </tr></thead>
+              <thead><tr><th>Data/Hora</th><th>Pedido</th><th>Canal</th><th>Tipo</th><th>Atendente</th><th>Status</th></tr></thead>
               <tbody id="p-tbody"></tbody>
             </table>
           </div>
         </div>
+      </div>
 
-      </div><!-- /subtab-sac -->
+      <!-- ── SUB-ABA CLIENTES CRÍTICOS ── -->
+      <div id="subtab-criticos" class="sub-tab-page" style="display:none">
+        <div class="cards-grid-6" style="margin-bottom:20px">
+          <div class="p-card red"><div class="lbl">Total Críticos</div><div class="val" id="pc-total">0</div><div class="sub">casos</div></div>
+          <div class="p-card amber"><div class="lbl">Em aberto</div><div class="val" id="pc-aberto">0</div><div class="sub">casos</div></div>
+          <div class="p-card green"><div class="lbl">Resolvidos</div><div class="val" id="pc-resolvido">0</div><div class="sub">casos</div></div>
+          <div class="p-card green"><div class="lbl">% Resolvidos</div><div class="val" id="pc-pct">—</div><div class="sub">do total</div></div>
+          <div class="p-card red"><div class="lbl">Atrasados</div><div class="val" id="pc-atrasado">0</div><div class="sub">prazo vencido</div></div>
+          <div class="p-card amber"><div class="lbl">Vence hoje/amanhã</div><div class="val" id="pc-urgente">0</div><div class="sub">atenção</div></div>
+        </div>
+        <!-- SLA médio -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+          <div class="p-chart">
+            <h4>Por responsável</h4>
+            <div id="pc-por-responsavel"></div>
+          </div>
+          <div class="p-chart">
+            <h4>Por motivo</h4>
+            <div id="pc-por-motivo"></div>
+          </div>
+        </div>
+        <div class="tbl-recentes">
+          <div class="tbl-recentes-header">
+            <h4>Casos críticos no período</h4>
+            <span id="pc-count" style="font-size:12px;color:#444"></span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="p-tbl">
+              <thead><tr>
+                <th>Data</th><th>Pedido</th><th>OS</th><th>Cliente</th>
+                <th>Motivo</th><th>Solicitante</th><th>Responsável</th>
+                <th>Sair até</th><th>Status</th>
+              </tr></thead>
+              <tbody id="pc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
     </div><!-- /p-conteudo -->
   </div><!-- /p-conteudo-wrap -->
 </div><!-- /painel-container -->
 </div><!-- /tab-painel -->
 
+<!-- ════════════════════════════════════════════════════════
+     ABA CONFIGURAÇÕES
+════════════════════════════════════════════════════════ -->
+<div id="tab-config" class="tab-page">
+<div class="config-container">
+
+  <div style="margin-bottom:24px">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:4px">⚙️ Configurações</h2>
+    <p style="font-size:13px;color:#555">Gerencie responsáveis e sugestões de motivo sem precisar editar o código.</p>
+  </div>
+
+  <!-- RESPONSÁVEIS -->
+  <div class="config-section">
+    <h3>👤 Responsáveis / Colaboradores</h3>
+    <p>Usados nos formulários SAC, Estornos e Clientes Críticos.</p>
+    <div class="config-tags" id="cfg-responsaveis-tags"></div>
+    <div class="config-add-row">
+      <input type="text" id="cfg-resp-input" placeholder="Nome do colaborador..." onkeydown="if(event.key==='Enter')addConfig('responsaveis')">
+      <button class="config-add-btn" onclick="addConfig('responsaveis')">+ Adicionar</button>
+    </div>
+    <button class="config-save-btn" onclick="salvarConfig()">💾 Salvar configurações</button>
+    <div class="config-msg config-msg-ok" id="cfg-msg">✅ Configurações salvas com sucesso!</div>
+  </div>
+
+  <!-- MOTIVOS SAC/CRÍTICOS -->
+  <div class="config-section">
+    <h3>💬 Sugestões de motivo — Clientes Críticos</h3>
+    <p>Aparecem como sugestão ao digitar no campo "Motivo" do formulário de casos críticos.</p>
+    <div class="config-tags" id="cfg-motivos-tags"></div>
+    <div class="config-add-row">
+      <input type="text" id="cfg-motivo-input" placeholder="Ex: Produto com defeito recorrente..." onkeydown="if(event.key==='Enter')addConfig('motivos')">
+      <button class="config-add-btn" onclick="addConfig('motivos')">+ Adicionar</button>
+    </div>
+  </div>
+
+  <!-- SOBRE -->
+  <div class="config-section" style="border-color:#1a1a1a">
+    <h3 style="color:#444">ℹ️ Sobre este sistema</h3>
+    <p style="margin-bottom:0">SAC Back-office · Cellfy · As configurações são salvas localmente neste navegador (localStorage). Para resetar, use o botão abaixo.</p>
+    <button onclick="resetarConfig()" style="margin-top:1rem;padding:7px 14px;font-size:12px;border:1px solid #333;border-radius:8px;background:transparent;color:#555;cursor:pointer">Resetar para padrão</button>
+  </div>
+
+</div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════ -->
 <script>
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycbyipif36QYAntfC5FxN6_-A1oSuxZMd42dlfGmCN-ydy5dw_IDSjYBwvq8Mk3-XqVeE/exec";
-const SHEET_ID="14A4IYG2DEDqp1Jk4AK06cqxLVchSc8USUR1E94Mz9Yg";
-const SHEET_NAME="Solicitações";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyipif36QYAntfC5FxN6_-A1oSuxZMd42dlfGmCN-ydy5dw_IDSjYBwvq8Mk3-XqVeE/exec";
+const SHEET_ID   = "14A4IYG2DEDqp1Jk4AK06cqxLVchSc8USUR1E94Mz9Yg";
+const SHEET_NAME = "Solicitações";
+const SHEET_CRITICOS = "Clientes Críticos";
 
-let tipoSel="Emissão de reversa";
-let payloadPendente=null;
-let filtroAtivo={de:null,ate:null};
-let dadosSACGlobal=[];
-let dadosEstornosGlobal=[];
+// ─── ESTADO GLOBAL ────────────────────────────────────────
+let tipoSel = "Emissão de reversa";
+let payloadPendente = null;
+let filtroAtivo = {de:null, ate:null};
+let dadosSACGlobal = [];
+let dadosEstornosGlobal = [];
+let dadosCriticosGlobal = [];
+let chartMensalInstance = null;
+let chartMensalSACInstance = null;
 
-// ─────────────── SUB-ABAS PAINEL ───────────────
-function trocarSubTab(aba,btn){
-  document.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('subtab-estornos').style.display=aba==='estornos'?'block':'none';
-  document.getElementById('subtab-sac').style.display=aba==='sac'?'block':'none';
+// ─── CONFIGURAÇÕES ────────────────────────────────────────
+const CFG_DEFAULT = {
+  responsaveis: ['Roseane','Rafaela','Larissa','Sarah'],
+  motivos: [
+    'Produto com defeito recorrente',
+    'Reclamação no Reclame Aqui',
+    'Ameaça de chargeback',
+    'Cliente aguardando há mais de 7 dias',
+    'Extravio confirmado pela transportadora',
+    'Troca não concluída',
+    'Reembolso pendente há mais de 5 dias',
+    'Cliente com múltiplos contatos sem resolução'
+  ]
+};
+
+function carregarCfg() {
+  try { return JSON.parse(localStorage.getItem('cellfy_cfg')) || JSON.parse(JSON.stringify(CFG_DEFAULT)); }
+  catch(e) { return JSON.parse(JSON.stringify(CFG_DEFAULT)); }
 }
-function verificarSenha(){
-  const senha=document.getElementById('p-senha').value;
-  if(senha==='RafaCellfy2021'){
-    document.getElementById('p-login').style.display='none';
-    document.getElementById('p-conteudo-wrap').style.display='block';
-    aplicarAtalhoSilencioso('tudo');
-    aplicarFiltroECarregar();
-  } else {
-    document.getElementById('p-senha-erro').style.display='block';
-    document.getElementById('p-senha').value='';
+function salvarCfgStorage(cfg) { localStorage.setItem('cellfy_cfg', JSON.stringify(cfg)); }
+
+function getCfg() { return carregarCfg(); }
+
+function renderConfigTags(tipo) {
+  const cfg = getCfg();
+  const container = document.getElementById('cfg-' + (tipo==='responsaveis'?'responsaveis':'motivos') + '-tags');
+  if (!container) return;
+  container.innerHTML = cfg[tipo].map((v,i) =>
+    `<span class="config-tag">${v}<button onclick="removeConfig('${tipo}',${i})" title="Remover">×</button></span>`
+  ).join('');
+}
+
+function addConfig(tipo) {
+  const inputId = tipo==='responsaveis' ? 'cfg-resp-input' : 'cfg-motivo-input';
+  const el = document.getElementById(inputId);
+  const val = el.value.trim();
+  if (!val) return;
+  const cfg = getCfg();
+  if (!cfg[tipo].includes(val)) {
+    cfg[tipo].push(val);
+    salvarCfgStorage(cfg);
   }
+  el.value = '';
+  renderConfigTags(tipo);
+  aplicarCfgFormularios();
 }
 
-// ─────────────── TABS ───────────────
-function trocarTab(aba){
-  document.querySelectorAll('.tab-nav-btn').forEach((b,i)=>b.classList.toggle('active',['sac','estornos','painel'][i]===aba));
-  document.querySelectorAll('.tab-page').forEach(p=>p.classList.toggle('active',p.id==='tab-'+aba));
+function removeConfig(tipo, idx) {
+  const cfg = getCfg();
+  cfg[tipo].splice(idx, 1);
+  salvarCfgStorage(cfg);
+  renderConfigTags(tipo);
+  aplicarCfgFormularios();
 }
 
-function selTipo(btn){
-  document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('sel'));
-  btn.classList.add('sel');tipoSel=btn.textContent;
+function salvarConfig() {
+  const cfg = getCfg();
+  salvarCfgStorage(cfg);
+  aplicarCfgFormularios();
+  const msg = document.getElementById('cfg-msg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display='none', 3000);
 }
 
-function getNow(){
-  const d=new Date();
+function resetarConfig() {
+  if (!confirm('Isso vai restaurar os valores padrão. Continuar?')) return;
+  salvarCfgStorage(JSON.parse(JSON.stringify(CFG_DEFAULT)));
+  renderConfigTags('responsaveis');
+  renderConfigTags('motivos');
+  aplicarCfgFormularios();
+}
+
+function buildSelectOptions(selectEl, lista, comOutro=false) {
+  if (!selectEl) return;
+  selectEl.innerHTML = '<option value="">Selecione...</option>';
+  lista.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    selectEl.appendChild(o);
+  });
+}
+
+function buildDatalist(datalistId, lista) {
+  const dl = document.getElementById(datalistId);
+  if (!dl) return;
+  dl.innerHTML = lista.map(v => `<option value="${v}"></option>`).join('');
+}
+
+function aplicarCfgFormularios() {
+  const cfg = getCfg();
+  const resp = cfg.responsaveis;
+
+  // SAC
+  buildSelectOptions(document.getElementById('f-atendente'), resp);
+  // Estornos
+  buildSelectOptions(document.getElementById('e-solicitante'), resp);
+  // Clientes Críticos
+  buildSelectOptions(document.getElementById('cc-solicitante'), resp);
+  buildSelectOptions(document.getElementById('cc-responsavel'), resp);
+  // Datalist motivos críticos
+  buildDatalist('sugestoes-motivo', cfg.motivos);
+}
+
+// ─── TABS ────────────────────────────────────────────────
+function trocarTab(aba) {
+  const abas = ['sac','estornos','criticos','painel','config'];
+  document.querySelectorAll('.tab-nav-btn').forEach((b,i) => b.classList.toggle('active', abas[i]===aba));
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id==='tab-'+aba));
+}
+
+function trocarSubTab(aba, btn) {
+  document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['estornos','sac','criticos'].forEach(a => {
+    const el = document.getElementById('subtab-'+a);
+    if (el) el.style.display = a===aba ? 'block' : 'none';
+  });
+}
+
+function selTipo(btn) {
+  document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  tipoSel = btn.textContent.trim();
+}
+
+function getNow() {
+  const d = new Date();
   return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
 }
 
-// ─────────────── FORM SAC ───────────────
-function enviarForm(){
-  const pedido=document.getElementById('f-pedido').value.trim();
-  const canal=document.getElementById('f-canal').value;
-  const cliente=document.getElementById('f-cliente').value.trim();
-  const atendente=document.getElementById('f-atendente').value;
-  if(!pedido||!canal||!cliente||!atendente){
+// ─── FORM SAC ────────────────────────────────────────────
+function enviarForm() {
+  const pedido = document.getElementById('f-pedido').value.trim();
+  const canal = document.getElementById('f-canal').value;
+  const cliente = document.getElementById('f-cliente').value.trim();
+  const atendente = document.getElementById('f-atendente').value;
+  if (!pedido||!canal||!cliente||!atendente) {
     document.getElementById('msg-erro').style.display='block';
     document.getElementById('msg-ok').style.display='none';
     setTimeout(()=>document.getElementById('msg-erro').style.display='none',4000);
     return;
   }
-  const btn=document.getElementById('btn-enviar');
-  btn.disabled=true;btn.textContent='Enviando...';
-  const payload={
-    dataHora:getNow(),
-    pedido,
-    canal,
-    tipo:tipoSel,
-    atendente,
-    cliente,
+  const btn = document.getElementById('btn-enviar');
+  btn.disabled=true; btn.textContent='Enviando...';
+  const payload = {
+    dataHora:getNow(), pedido, canal, tipo:tipoSel, atendente, cliente,
     contato:document.getElementById('f-contato').value.trim()||'—',
     sla:document.getElementById('f-sla').value||'—',
     prazo:document.getElementById('f-prazo').value||'—',
@@ -645,7 +899,6 @@ function enviarForm(){
   fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   .then(()=>{
     document.getElementById('msg-ok').style.display='block';
-    document.getElementById('msg-erro').style.display='none';
     ['f-pedido','f-cliente','f-contato','f-obs'].forEach(id=>document.getElementById(id).value='');
     ['f-canal','f-atendente','f-sla'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('f-prazo').value='';
@@ -657,7 +910,54 @@ function enviarForm(){
   .finally(()=>{btn.disabled=false;btn.textContent='Enviar solicitação';});
 }
 
-// ─────────────── VALORES ───────────────
+// ─── FORM CLIENTES CRÍTICOS ────────────────────────────────
+function enviarCritico() {
+  const solicitante = document.getElementById('cc-solicitante').value || document.getElementById('cc-solicitante-outro').value.trim();
+  const responsavel = document.getElementById('cc-responsavel').value || document.getElementById('cc-responsavel-outro').value.trim();
+  const motivo = document.getElementById('cc-motivo').value.trim();
+  const acao = document.getElementById('cc-acao').value.trim();
+  const sairAte = document.getElementById('cc-sair-ate').value;
+
+  if (!solicitante||!responsavel||!motivo||!acao||!sairAte) {
+    document.getElementById('cc-msg-erro').style.display='block';
+    document.getElementById('cc-msg-ok').style.display='none';
+    setTimeout(()=>document.getElementById('cc-msg-erro').style.display='none',5000);
+    return;
+  }
+  const btn = document.getElementById('cc-btn');
+  btn.disabled=true; btn.textContent='Registrando...';
+
+  const payload = {
+    tipo_registro: 'critico',
+    dataHora: getNow(),
+    solicitante,
+    responsavel,
+    pedido: document.getElementById('cc-pedido').value.trim()||'—',
+    os: document.getElementById('cc-os').value.trim()||'—',
+    cliente: document.getElementById('cc-cliente').value.trim()||'—',
+    canal: document.getElementById('cc-canal').value||'—',
+    motivo,
+    acao,
+    sairAte,
+    envioAte: document.getElementById('cc-envio-ate').value||'—',
+    obs: document.getElementById('cc-obs').value.trim()||'—'
+  };
+
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  .then(()=>{
+    document.getElementById('cc-msg-ok').style.display='block';
+    document.getElementById('cc-msg-erro').style.display='none';
+    ['cc-pedido','cc-os','cc-cliente','cc-motivo','cc-acao','cc-obs','cc-solicitante-outro','cc-responsavel-outro'].forEach(id=>document.getElementById(id).value='');
+    ['cc-solicitante','cc-responsavel','cc-canal'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('cc-sair-ate').value='';
+    document.getElementById('cc-envio-ate').value='';
+    setTimeout(()=>document.getElementById('cc-msg-ok').style.display='none',5000);
+  })
+  .catch(()=>{document.getElementById('cc-msg-erro').style.display='block';setTimeout(()=>document.getElementById('cc-msg-erro').style.display='none',4000);})
+  .finally(()=>{btn.disabled=false;btn.textContent='⚠️ Registrar caso crítico';});
+}
+
+// ─── ESTORNOS ─────────────────────────────────────────────
 function mascaraValor(el){
   let v=el.value.replace(/\D/g,'');
   if(v.length===0){el.value='';return;}
@@ -673,7 +973,6 @@ function parseBRL(v){
   return parseFloat(s);
 }
 
-// ─────────────── ESTORNOS FORM ───────────────
 async function registrarEstorno(){
   const solicitante=document.getElementById('e-solicitante').value;
   const tipo=document.getElementById('e-motivo').value;
@@ -685,8 +984,6 @@ async function registrarEstorno(){
   const nomeTitular=document.getElementById('e-nome-titular').value.trim();
   if(!solicitante||!tipo||!numCliente||!nomeCliente||!valor||!tipoPix||!chavePix||!nomeTitular){
     document.getElementById('e-msg-err').style.display='block';
-    document.getElementById('e-msg-ok').style.display='none';
-    document.getElementById('e-msg-dup').style.display='none';
     setTimeout(()=>document.getElementById('e-msg-err').style.display='none',4000);
     return;
   }
@@ -697,9 +994,7 @@ async function registrarEstorno(){
     const resEst=await fetch(SCRIPT_URL+'?acao=listarEstornos');
     const jsonEst=await resEst.json();
     const estornos=jsonEst.dados||[];
-    const duplicata=estornos.find(e=>{
-      return String(e.num_cliente).trim().toLowerCase()===String(numCliente).trim().toLowerCase()&&String(e.chave_pix).trim().toLowerCase()===String(chavePix).trim().toLowerCase()&&String(e.nome_cliente).trim().toLowerCase()===String(nomeCliente).trim().toLowerCase();
-    });
+    const duplicata=estornos.find(e=>String(e.num_cliente).trim().toLowerCase()===String(numCliente).trim().toLowerCase()&&String(e.chave_pix).trim().toLowerCase()===String(chavePix).trim().toLowerCase()&&String(e.nome_cliente).trim().toLowerCase()===String(nomeCliente).trim().toLowerCase());
     if(duplicata){
       document.getElementById('dup-cliente-num').textContent='Nº pedido '+duplicata.num_cliente;
       document.getElementById('dup-valor').textContent=duplicata.chave_pix;
@@ -721,51 +1016,34 @@ async function enviarEstorno(payload,btn){
   try{
     await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     document.getElementById('e-msg-ok').style.display='block';
-    document.getElementById('e-msg-err').style.display='none';
     document.getElementById('e-msg-dup').style.display='none';
     limparFormEstorno();
     setTimeout(()=>document.getElementById('e-msg-ok').style.display='none',4000);
-  }catch(err){
-    document.getElementById('e-msg-err').style.display='block';
-    setTimeout(()=>document.getElementById('e-msg-err').style.display='none',4000);
-  }
+  }catch(err){document.getElementById('e-msg-err').style.display='block';setTimeout(()=>document.getElementById('e-msg-err').style.display='none',4000);}
   btn.disabled=false;btn.textContent='Registrar estorno';payloadPendente=null;
 }
 function cancelarDup(){document.getElementById('e-msg-dup').style.display='none';payloadPendente=null;}
 async function confirmarDup(){if(!payloadPendente)return;document.getElementById('e-msg-dup').style.display='none';await enviarEstorno(payloadPendente);}
 function limparFormEstorno(){['e-solicitante','e-motivo','e-num-cliente','e-nome-cliente','e-valor','e-tipo-pix','e-chave-pix','e-nome-titular','e-banco','e-agencia','e-conta','e-cpf-cnpj','e-obs-est'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});}
 
-// ─────────────── FILTROS ───────────────
-function toISO(dd_mm_yyyy_hhmm){
-  if(!dd_mm_yyyy_hhmm) return null;
-  const s=String(dd_mm_yyyy_hhmm).trim();
+// ─── FILTROS ──────────────────────────────────────────────
+function toISO(s){
   if(!s) return null;
+  s=String(s).trim();
   const m1=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if(m1){
-    const [,d,m,y]=m1;
-    return new Date(parseInt(y),parseInt(m)-1,parseInt(d));
-  }
+  if(m1) return new Date(parseInt(m1[3]),parseInt(m1[2])-1,parseInt(m1[1]));
   const m2=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if(m2){
-    const [,y,m,d]=m2;
-    return new Date(parseInt(y),parseInt(m)-1,parseInt(d));
-  }
+  if(m2) return new Date(parseInt(m2[1]),parseInt(m2[2])-1,parseInt(m2[3]));
   return null;
 }
-
 function dentroDoFiltro(dataStr){
-  if(!filtroAtivo.de && !filtroAtivo.ate) return true;
+  if(!filtroAtivo.de&&!filtroAtivo.ate) return true;
   const d=toISO(dataStr);
   if(!d) return true;
-  if(filtroAtivo.de && d < filtroAtivo.de) return false;
-  if(filtroAtivo.ate){
-    const ateEnd=new Date(filtroAtivo.ate);
-    ateEnd.setDate(ateEnd.getDate()+1);
-    if(d >= ateEnd) return false;
-  }
+  if(filtroAtivo.de&&d<filtroAtivo.de) return false;
+  if(filtroAtivo.ate){const ateEnd=new Date(filtroAtivo.ate);ateEnd.setDate(ateEnd.getDate()+1);if(d>=ateEnd)return false;}
   return true;
 }
-
 function fmtDate(dt){return dt.toLocaleDateString('pt-BR');}
 
 function aplicarAtalhoSilencioso(tipo){
@@ -779,19 +1057,15 @@ function aplicarAtalhoSilencioso(tipo){
   else{de=null;ate=null;label='Todos os registros';}
   filtroAtivo={de,ate};
   document.getElementById('filtro-label').textContent=label;
-  if(de) document.getElementById('filtro-de').value=de.toISOString().slice(0,10);
-  else document.getElementById('filtro-de').value='';
-  if(ate) document.getElementById('filtro-ate').value=ate.toISOString().slice(0,10);
-  else document.getElementById('filtro-ate').value='';
+  document.getElementById('filtro-de').value=de?de.toISOString().slice(0,10):'';
+  document.getElementById('filtro-ate').value=ate?ate.toISOString().slice(0,10):'';
 }
-
 function aplicarAtalho(tipo,btn){
   document.querySelectorAll('.filtro-atalho').forEach(b=>b.classList.remove('ativo'));
   btn.classList.add('ativo');
   aplicarAtalhoSilencioso(tipo);
   renderPainel();
 }
-
 function aplicarFiltroCostom(){
   const de=document.getElementById('filtro-de').value;
   const ate=document.getElementById('filtro-ate').value;
@@ -800,135 +1074,158 @@ function aplicarFiltroCostom(){
   document.querySelectorAll('.filtro-atalho').forEach(b=>b.classList.remove('ativo'));
   const label=de||ate?(de?fmtDate(new Date(de+'T12:00:00')):'início')+' → '+(ate?fmtDate(new Date(ate+'T12:00:00')):'hoje'):'Todos os registros';
   document.getElementById('filtro-label').textContent=label;
-  const mcLabel=document.getElementById('mc-periodo-label');
-  if(mcLabel) mcLabel.textContent=label;
   renderPainel();
 }
+function aplicarFiltroECarregar(){carregarPainel();}
 
-function aplicarFiltroECarregar(){
-  carregarPainel();
-}
-
-// ─────────────── RENDER ───────────────
+// ─── RENDER HELPERS ───────────────────────────────────────
 function contarPor(dados,campo){return dados.reduce((a,d)=>{const k=d[campo]||'—';a[k]=(a[k]||0)+1;return a;},{});}
-function renderBars(containerId,dados,max){
+function renderBars(containerId,dados,max,color=''){
   const el=document.getElementById(containerId);
   if(!el) return;
   const entries=Object.entries(dados).sort((a,b)=>b[1]-a[1]);
   if(entries.length===0){el.innerHTML='<div class="p-sem-dados">Sem dados no período</div>';return;}
-  el.innerHTML=entries.map(([k,v])=>`<div class="bar-row"><span class="bar-label" title="${k}">${k}</span><div class="bar-wrap"><div class="bar-fill" style="width:${Math.round((v/max)*100)}%"></div></div><span class="bar-count">${v}</span></div>`).join('');
+  el.innerHTML=entries.map(([k,v])=>`<div class="bar-row"><span class="bar-label" title="${k}">${k}</span><div class="bar-wrap"><div class="bar-fill ${color}" style="width:${Math.round((v/max)*100)}%"></div></div><span class="bar-count">${v}</span></div>`).join('');
 }
-const statusBadge={'Em aberto':'pb-aberto','Em andamento':'pb-andamento','Ag. retorno':'pb-ag','Resolvido':'pb-resolvido','Cancelado':'pb-cancelado','Pendente':'pb-pendente','Pago':'pb-pago','Recusado':'pb-recusado'};
-
-let chartMensalInstance=null;
+const statusBadge={'Em aberto':'pb-aberto','Em andamento':'pb-andamento','Ag. retorno':'pb-ag','Resolvido':'pb-resolvido','Cancelado':'pb-cancelado','Pendente':'pb-pendente','Pago':'pb-pago','Recusado':'pb-recusado','Liberado RMA':'pb-liberado'};
 
 function mesKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
-function mesLabel(key){const[y,m]=key.split('-');const d=new Date(parseInt(y),parseInt(m)-1,1);return d.toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.','');}
+function mesLabel(key){const[y,m]=key.split('-');return new Date(parseInt(y),parseInt(m)-1,1).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.','');}
+const coresMotivoHex=['#7c3aed','#0e9488','#d97706','#dc2626','#059669'];
 
+// ─── SEMÁFORO DE PRAZO ────────────────────────────────────
+function prazoStatus(sairAteStr) {
+  if (!sairAteStr || sairAteStr === '—') return {cls:'', label:'—', dotCls:''};
+  const prazo = toISO(sairAteStr.includes('/') ? sairAteStr : sairAteStr);
+  if (!prazo) return {cls:'', label:sairAteStr, dotCls:''};
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const diff = Math.round((prazo - hoje) / (1000*60*60*24));
+  if (diff < 0) return {cls:'prazo-atrasado', label:`Atrasado ${Math.abs(diff)}d`, dotCls:'atrasado'};
+  if (diff <= 1) return {cls:'prazo-alerta', label:diff===0?'Vence hoje':'Vence amanhã', dotCls:'alerta'};
+  return {cls:'prazo-ok', label:`${diff}d restantes`, dotCls:'ok'};
+}
+
+// ─── RENDER ESTORNOS ──────────────────────────────────────
 function renderMensalChart(estornos){
   const porMes={};
   estornos.forEach(e=>{
-    const d=toISO(e.data||e.dataHora);
-    if(!d) return;
+    const d=toISO(e.data||e.dataHora);if(!d)return;
     const k=mesKey(d);
     if(!porMes[k]){porMes[k]={qty:0,valor:0,motivos:{}};}
     porMes[k].qty++;
-    const v=parseBRL(e.valor);
-    if(!isNaN(v)) porMes[k].valor+=v;
-    const mot=e.motivo||e.tipo||e.tipo_pag||e.Motivo||e.Tipo||'—';
+    const v=parseBRL(e.valor);if(!isNaN(v))porMes[k].valor+=v;
+    const mot=e.motivo||'—';
     porMes[k].motivos[mot]=(porMes[k].motivos[mot]||0)+1;
   });
-
   const keys=Object.keys(porMes).sort();
   const labels=keys.map(mesLabel);
   const qtds=keys.map(k=>porMes[k].qty);
   const valores=keys.map(k=>Math.round(porMes[k].valor*100)/100);
-
   const totalQty=qtds.reduce((a,b)=>a+b,0);
   const totalVal=valores.reduce((a,b)=>a+b,0);
   const ticket=totalQty>0?totalVal/totalQty:0;
-
   document.getElementById('mc-total').textContent=totalQty;
   document.getElementById('mc-valor').textContent='R$ '+totalVal.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('mc-ticket').textContent='R$ '+ticket.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-
-  if(chartMensalInstance) chartMensalInstance.destroy();
+  if(chartMensalInstance)chartMensalInstance.destroy();
   chartMensalInstance=new Chart(document.getElementById('chartMensal'),{
-    data:{
-      labels,
-      datasets:[
-        {type:'bar',label:'Qtd. estornos',data:qtds,backgroundColor:'rgba(124,58,237,0.75)',borderColor:'#7c3aed',borderWidth:1,borderRadius:5,yAxisID:'y',order:2},
-        {type:'line',label:'Valor total (R$)',data:valores,borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,0.06)',borderWidth:2,pointBackgroundColor:'#22d3ee',pointRadius:4,pointHoverRadius:6,tension:0.4,fill:true,yAxisID:'y2',order:1}
-      ]
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          backgroundColor:'#1a1a1a',borderColor:'#333',borderWidth:1,
-          titleColor:'#ccc',bodyColor:'#aaa',padding:10,
-          callbacks:{label:ctx=>{
-            if(ctx.datasetIndex===0) return ' Estornos: '+ctx.raw;
-            return ' Valor: R$ '+ctx.raw.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-          }}
-        }
-      },
-      scales:{
-        x:{ticks:{color:'#555',font:{size:12},autoSkip:false,maxRotation:0},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}},
-        y:{position:'left',ticks:{color:'#666',font:{size:11},stepSize:1,precision:0},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false},title:{display:true,text:'Qtd.',color:'#555',font:{size:11}}},
-        y2:{position:'right',ticks:{color:'#22d3ee',font:{size:11},callback:v=>'R$ '+Math.round(v).toLocaleString('pt-BR')},grid:{drawOnChartArea:false},border:{display:false},title:{display:true,text:'Valor (R$)',color:'#22d3ee',font:{size:11}}}
-      }
-    }
+    data:{labels,datasets:[
+      {type:'bar',label:'Qtd.',data:qtds,backgroundColor:'rgba(124,58,237,0.75)',borderColor:'#7c3aed',borderWidth:1,borderRadius:5,yAxisID:'y',order:2},
+      {type:'line',label:'Valor (R$)',data:valores,borderColor:'#22d3ee',backgroundColor:'rgba(34,211,238,0.06)',borderWidth:2,pointBackgroundColor:'#22d3ee',pointRadius:4,tension:0.4,fill:true,yAxisID:'y2',order:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a1a',borderColor:'#333',borderWidth:1,titleColor:'#ccc',bodyColor:'#aaa',padding:10,callbacks:{label:ctx=>ctx.datasetIndex===0?' Estornos: '+ctx.raw:' Valor: R$ '+ctx.raw.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}}},scales:{x:{ticks:{color:'#555',font:{size:12},autoSkip:false,maxRotation:0},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false}},y:{position:'left',ticks:{color:'#666',font:{size:11},stepSize:1,precision:0},grid:{color:'rgba(255,255,255,0.05)'},border:{display:false},title:{display:true,text:'Qtd.',color:'#555',font:{size:11}}},y2:{position:'right',ticks:{color:'#22d3ee',font:{size:11},callback:v=>'R$ '+Math.round(v).toLocaleString('pt-BR')},grid:{drawOnChartArea:false},border:{display:false},title:{display:true,text:'Valor (R$)',color:'#22d3ee',font:{size:11}}}}}
   });
-
   renderMotivosPorMes(porMes,keys);
 }
-
-const coresMotivoHex=['#7c3aed','#0e9488','#d97706','#dc2626','#059669'];
 
 function renderMotivosPorMes(porMes,keys){
   const grid=document.getElementById('p-motivos-grid');
   const totalEl=document.getElementById('p-motivos-total');
-  if(!grid) return;
+  if(!grid)return;
   if(keys.length===0){grid.innerHTML='<div style="color:#444;font-size:13px;padding:1rem 0">Sem dados no período</div>';if(totalEl)totalEl.textContent='';return;}
   const totalGeral=keys.reduce((s,k)=>s+porMes[k].qty,0);
-  if(totalEl) totalEl.textContent=totalGeral+' registros';
+  if(totalEl)totalEl.textContent=totalGeral+' registros';
   grid.innerHTML=keys.map(k=>{
     const m=porMes[k];
     const entries=Object.entries(m.motivos).sort((a,b)=>b[1]-a[1]).slice(0,3);
     const total=Object.values(m.motivos).reduce((a,b)=>a+b,0);
     return`<div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:8px;padding:12px 14px">
       <div style="font-size:12px;font-weight:500;color:#888;margin-bottom:10px">${mesLabel(k)} <span style="font-weight:400;color:#444">(${m.qty} · R$ ${Math.round(m.valor).toLocaleString('pt-BR')})</span></div>
-      ${entries.map(([nome,qty],i)=>`
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
-          <span style="font-size:10px;font-weight:600;color:#444;min-width:14px">${i+1}</span>
-          <span style="font-size:11px;color:#888;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${nome}">${nome}</span>
-          <div style="width:40px;background:#1a1a1a;border-radius:3px;height:6px;overflow:hidden"><div style="width:${Math.round((qty/total)*100)}%;height:6px;border-radius:3px;background:${coresMotivoHex[i%5]}"></div></div>
-          <span style="font-size:11px;color:#a855f7;font-weight:500;min-width:18px;text-align:right">${qty}</span>
-          <span style="font-size:10px;color:#444;min-width:30px;text-align:right">${Math.round((qty/total)*100)}%</span>
-        </div>`).join('')}
+      ${entries.map(([nome,qty],i)=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
+        <span style="font-size:10px;font-weight:600;color:#444;min-width:14px">${i+1}</span>
+        <span style="font-size:11px;color:#888;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${nome}">${nome}</span>
+        <div style="width:40px;background:#1a1a1a;border-radius:3px;height:6px;overflow:hidden"><div style="width:${Math.round((qty/total)*100)}%;height:6px;border-radius:3px;background:${coresMotivoHex[i%5]}"></div></div>
+        <span style="font-size:11px;color:#a855f7;font-weight:500;min-width:18px;text-align:right">${qty}</span>
+        <span style="font-size:10px;color:#444;min-width:30px;text-align:right">${Math.round((qty/total)*100)}%</span>
+      </div>`).join('')}
     </div>`;
   }).join('');
 }
 
+// ─── RENDER SAC MENSAL ────────────────────────────────────
+function renderMensalSAC(sac){
+  const porMes={};
+  sac.forEach(d=>{
+    const dt=toISO(d.dataHora);if(!dt)return;
+    const k=mesKey(dt);
+    if(!porMes[k])porMes[k]={total:0,resolvidos:0};
+    porMes[k].total++;
+    if(d.status==='Resolvido')porMes[k].resolvidos++;
+  });
+  const keys=Object.keys(porMes).sort();
+  const labels=keys.map(mesLabel);
+  const totais=keys.map(k=>porMes[k].total);
+  const resolvidos=keys.map(k=>porMes[k].resolvidos);
+  if(chartMensalSACInstance)chartMensalSACInstance.destroy();
+  chartMensalSACInstance=new Chart(document.getElementById('chartMensalSAC'),{
+    data:{labels,datasets:[
+      {type:'bar',label:'Total',data:totais,backgroundColor:'rgba(124,58,237,0.6)',borderColor:'#7c3aed',borderWidth:1,borderRadius:4,order:2},
+      {type:'bar',label:'Resolvidos',data:resolvidos,backgroundColor:'rgba(74,222,128,0.6)',borderColor:'#4ade80',borderWidth:1,borderRadius:4,order:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#666',font:{size:11}}},tooltip:{backgroundColor:'#1a1a1a',borderColor:'#333',borderWidth:1,titleColor:'#ccc',bodyColor:'#aaa'}},scales:{x:{ticks:{color:'#555',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},border:{display:false}},y:{ticks:{color:'#555',font:{size:11},precision:0,stepSize:1},grid:{color:'rgba(255,255,255,0.04)'},border:{display:false}}}}
+  });
+}
+
+// ─── RENDER PAINEL ────────────────────────────────────────
 function renderPainel(){
   const sacFiltrado=dadosSACGlobal.filter(d=>dentroDoFiltro(d.dataHora));
   const estFiltrado=dadosEstornosGlobal.filter(d=>dentroDoFiltro(d.data||d.dataHora));
+  const critFiltrado=dadosCriticosGlobal.filter(d=>dentroDoFiltro(d.dataHora));
 
+  // SAC
   const total=sacFiltrado.length;
-  const aberto=sacFiltrado.filter(d=>d.status==='Em aberto'||d.status==='Em andamento'||d.status==='Ag. retorno').length;
+  const aberto=sacFiltrado.filter(d=>d.status==='Em aberto').length;
   const resolvido=sacFiltrado.filter(d=>d.status==='Resolvido').length;
+  const agRetorno=sacFiltrado.filter(d=>d.status==='Ag. retorno').length;
+  const cancelados=sacFiltrado.filter(d=>d.status==='Cancelado').length;
+  const andamento=sacFiltrado.filter(d=>d.status==='Em andamento').length;
   const slaOk=sacFiltrado.filter(d=>d.dentroDeSLA==='Sim').length;
   const slaTot=sacFiltrado.filter(d=>d.dentroDeSLA==='Sim'||d.dentroDeSLA==='Não').length;
-  const pct=slaTot>0?Math.round((slaOk/slaTot)*100)+'%':'—';
   document.getElementById('p-total').textContent=total;
   document.getElementById('p-aberto').textContent=aberto;
   document.getElementById('p-resolvido').textContent=resolvido;
-  document.getElementById('p-sla').textContent=pct;
+  document.getElementById('p-pct-resolvido').textContent=total>0?Math.round((resolvido/total)*100)+'%':'—';
+  document.getElementById('p-sla').textContent=slaTot>0?Math.round((slaOk/slaTot)*100)+'%':'—';
+  document.getElementById('p-ag-retorno').textContent=agRetorno;
+  document.getElementById('p-cancelados').textContent=cancelados;
+  document.getElementById('p-andamento').textContent=andamento;
   document.getElementById('p-count').textContent=total+' registros';
+  renderBars('p-atendente',contarPor(sacFiltrado,'atendente'),Math.max(...Object.values(contarPor(sacFiltrado,'atendente')),1));
+  renderBars('p-canal',contarPor(sacFiltrado,'canal'),Math.max(...Object.values(contarPor(sacFiltrado,'canal')),1));
+  renderBars('p-tipo',contarPor(sacFiltrado,'tipo'),Math.max(...Object.values(contarPor(sacFiltrado,'tipo')),1));
+  renderBars('p-status',contarPor(sacFiltrado,'status'),Math.max(...Object.values(contarPor(sacFiltrado,'status')),1));
+  renderMensalSAC(sacFiltrado);
+  const tbody=document.getElementById('p-tbody');
+  tbody.innerHTML=sacFiltrado.slice().reverse().slice(0,50).map(d=>`<tr>
+    <td style="color:#555;white-space:nowrap">${d.dataHora}</td>
+    <td style="font-weight:500;color:#fff">${d.pedido}</td>
+    <td style="color:#888">${d.canal}</td>
+    <td style="color:#666">${d.tipo}</td>
+    <td>${d.atendente}</td>
+    <td><span class="p-badge ${statusBadge[d.status]||'pb-aberto'}">${d.status||'—'}</span></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="p-sem-dados">Sem registros no período</td></tr>';
 
+  // ESTORNOS
   const estTotal=estFiltrado.length;
   const estPend=estFiltrado.filter(d=>(d.status||'').trim()==='Pendente').length;
   const estConc=estFiltrado.filter(d=>(d.status||'').trim()==='Pago').length;
@@ -940,80 +1237,85 @@ function renderPainel(){
   document.getElementById('p-est-rec').textContent=estRec;
   document.getElementById('p-est-valor').textContent='R$ '+estValor.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('p-est-count').textContent=estTotal+' registros';
-
   renderMensalChart(estFiltrado);
-
-  const porAtendente=contarPor(sacFiltrado,'atendente');
-  const porCanal=contarPor(sacFiltrado,'canal');
-  const porTipo=contarPor(sacFiltrado,'tipo');
-  const porStatus=contarPor(sacFiltrado,'status');
-  renderBars('p-atendente',porAtendente,Math.max(...Object.values(porAtendente),1));
-  renderBars('p-canal',porCanal,Math.max(...Object.values(porCanal),1));
-  renderBars('p-tipo',porTipo,Math.max(...Object.values(porTipo),1));
-  renderBars('p-status',porStatus,Math.max(...Object.values(porStatus),1));
-
-  const tbody=document.getElementById('p-tbody');
-  const sacRecente=sacFiltrado.slice().reverse();
-  tbody.innerHTML=sacRecente.length===0?'<tr><td colspan="6" class="p-sem-dados">Sem registros no período</td></tr>':sacRecente.map(d=>`<tr>
-    <td style="color:#555;white-space:nowrap">${d.dataHora}</td>
-    <td style="font-weight:500;color:#fff">${d.pedido}</td>
-    <td style="color:#888">${d.canal}</td>
-    <td style="color:#666">${d.tipo}</td>
-    <td>${d.atendente}</td>
-    <td><span class="p-badge ${statusBadge[d.status]||'pb-aberto'}">${d.status||'—'}</span></td>
-  </tr>`).join('');
-
   const estTbody=document.getElementById('p-est-tbody');
-  const estRecente=estFiltrado.slice().reverse();
-  estTbody.innerHTML=estRecente.length===0?'<tr><td colspan="7" class="p-sem-dados">Sem estornos no período</td></tr>':estRecente.map(d=>`<tr>
+  estTbody.innerHTML=estFiltrado.slice().reverse().map(d=>`<tr>
     <td style="color:#555;white-space:nowrap">${d.data||d.dataHora||'—'}</td>
     <td style="font-weight:500;color:#fff">${d.num_cliente||'—'}</td>
     <td style="color:#888">${d.nome_cliente||'—'}</td>
-    <td style="color:#666">${d.motivo||d.tipo||'—'}</td>
+    <td style="color:#666">${d.motivo||'—'}</td>
     <td style="color:#a855f7;font-weight:500">R$ ${(()=>{const v=parseBRL(d.valor);return isNaN(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});})()}</td>
     <td>${d.solicitante||'—'}</td>
     <td><span class="p-badge ${statusBadge[(d.status||'').trim()]||'pb-aberto'}">${d.status||'—'}</span></td>
-  </tr>`).join('');
+  </tr>`).join('') || '<tr><td colspan="7" class="p-sem-dados">Sem estornos no período</td></tr>';
+
+  // CRÍTICOS
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const critTotal=critFiltrado.length;
+  const critAberto=critFiltrado.filter(d=>d.status==='Em aberto').length;
+  const critResolvido=critFiltrado.filter(d=>d.status==='Resolvido').length;
+  const critAtrasado=critFiltrado.filter(d=>{
+    if(d.status==='Resolvido') return false;
+    const p=toISO(d.sairAte);
+    return p && p < hoje;
+  }).length;
+  const critUrgente=critFiltrado.filter(d=>{
+    if(d.status==='Resolvido') return false;
+    const p=toISO(d.sairAte);
+    if(!p) return false;
+    const diff=Math.round((p-hoje)/(1000*60*60*24));
+    return diff>=0 && diff<=1;
+  }).length;
+  document.getElementById('pc-total').textContent=critTotal;
+  document.getElementById('pc-aberto').textContent=critAberto;
+  document.getElementById('pc-resolvido').textContent=critResolvido;
+  document.getElementById('pc-pct').textContent=critTotal>0?Math.round((critResolvido/critTotal)*100)+'%':'—';
+  document.getElementById('pc-atrasado').textContent=critAtrasado;
+  document.getElementById('pc-urgente').textContent=critUrgente;
+  document.getElementById('pc-count').textContent=critTotal+' registros';
+  renderBars('pc-por-responsavel',contarPor(critFiltrado,'responsavel'),Math.max(...Object.values(contarPor(critFiltrado,'responsavel')),1),'red');
+  renderBars('pc-por-motivo',contarPor(critFiltrado,'motivo'),Math.max(...Object.values(contarPor(critFiltrado,'motivo')),1),'amber');
+  const critTbody=document.getElementById('pc-tbody');
+  critTbody.innerHTML=critFiltrado.slice().reverse().map(d=>{
+    const ps=prazoStatus(d.sairAte);
+    return`<tr>
+      <td style="color:#555;white-space:nowrap">${d.dataHora||'—'}</td>
+      <td style="font-weight:500;color:#fff">${d.pedido||'—'}</td>
+      <td style="color:#888">${d.os||'—'}</td>
+      <td style="color:#aaa">${d.cliente||'—'}</td>
+      <td style="color:#666;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${d.motivo||''}">${d.motivo||'—'}</td>
+      <td>${d.solicitante||'—'}</td>
+      <td>${d.responsavel||'—'}</td>
+      <td class="${ps.cls}"><span class="prazo-dot ${ps.dotCls}"></span>${ps.label}</td>
+      <td><span class="p-badge ${statusBadge[d.status]||'pb-aberto'}">${d.status||'—'}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="p-sem-dados">Sem casos críticos no período</td></tr>';
 }
 
-// ─────────────── CARREGAR DADOS ───────────────
+// ─── CARREGAR DADOS ───────────────────────────────────────
 async function carregarPainel(){
   const wrap=document.getElementById('p-conteudo-wrap');
   if(!wrap||wrap.style.display==='none') return;
-
   document.getElementById('p-loading').style.display='block';
   document.getElementById('p-conteudo').style.display='none';
   try{
-    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&range=A2:Q2000&headers=0`;
+    // SAC
+    const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&range=A2:S2000&headers=0`;
     const res=await fetch(url);
     const txt=await res.text();
     const json=JSON.parse(txt.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\)/)[1]);
-    const rows=json.table.rows;
+    dadosSACGlobal=json.table.rows.filter(r=>r&&r.c&&r.c.length>0).map(r=>{
+      const c=v=>{if(!r.c||!r.c[v])return '';const val=r.c[v];if(!val||val.v===null||val.v===undefined)return '';if(val.f)return val.f;if(typeof val.v==='string'&&val.v.startsWith('Date(')){const p=val.v.replace('Date(','').replace(')','').split(',');const d=new Date(parseInt(p[0]),parseInt(p[1]),parseInt(p[2]),parseInt(p[3]||0),parseInt(p[4]||0));return d.toLocaleDateString('pt-BR')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}return String(val.v);};
+      return{dataHora:c(0),pedido:c(1),canal:c(2),tipo:c(3),atendente:c(4),cliente:c(5),sla:c(7),status:c(10),dentroDeSLA:c(18)};
+    }).filter(d=>d.pedido&&d.pedido.trim()!=='');
 
-    dadosSACGlobal=rows
-      .filter(r => r && r.c && r.c.length > 0)
-      .map(r=>{
-        const c=v=>{
-          if(!r.c||!r.c[v]) return '';
-          const val=r.c[v];
-          if(!val||val.v===null||val.v===undefined) return '';
-          if(val.f) return val.f;
-          if(typeof val.v==='string'&&val.v.startsWith('Date(')){
-            const p=val.v.replace('Date(','').replace(')','').split(',');
-            const d=new Date(parseInt(p[0]),parseInt(p[1]),parseInt(p[2]),parseInt(p[3]||0),parseInt(p[4]||0));
-            return d.toLocaleDateString('pt-BR')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-          }
-          return String(val.v);
-        };
-        return{dataHora:c(0),pedido:c(1),canal:c(2),tipo:c(3),atendente:c(4),cliente:c(5),sla:c(6),status:c(9),dentroDeSLA:c(16)};
-      })
-      .filter(d=>d.pedido&&d.pedido.trim()!=='');
+    // ESTORNOS
+    try{const resEst=await fetch(SCRIPT_URL+'?acao=listarEstornos');const jsonEst=await resEst.json();dadosEstornosGlobal=jsonEst.dados||[];}
+    catch(e){dadosEstornosGlobal=[];}
 
-    try{
-      const resEst=await fetch(SCRIPT_URL+'?acao=listarEstornos');
-      const jsonEst=await resEst.json();
-      dadosEstornosGlobal=jsonEst.dados||[];
-    }catch(e){dadosEstornosGlobal=[];}
+    // CRÍTICOS
+    try{const resCrit=await fetch(SCRIPT_URL+'?acao=listarCriticos');const jsonCrit=await resCrit.json();dadosCriticosGlobal=jsonCrit.dados||[];}
+    catch(e){dadosCriticosGlobal=[];}
 
     document.getElementById('p-loading').style.display='none';
     document.getElementById('p-conteudo').style.display='block';
@@ -1022,6 +1324,27 @@ async function carregarPainel(){
     document.getElementById('p-loading').textContent='Erro ao carregar. Clique em ↻ Atualizar.';
   }
 }
+
+function verificarSenha(){
+  const senha=document.getElementById('p-senha').value;
+  if(senha==='RafaCellfy2021'){
+    document.getElementById('p-login').style.display='none';
+    document.getElementById('p-conteudo-wrap').style.display='block';
+    aplicarAtalhoSilencioso('tudo');
+    aplicarFiltroECarregar();
+  }else{
+    document.getElementById('p-senha-erro').style.display='block';
+    document.getElementById('p-senha').value='';
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+(function init(){
+  // Carregar configurações e aplicar nos selects
+  renderConfigTags('responsaveis');
+  renderConfigTags('motivos');
+  aplicarCfgFormularios();
+})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 </body>
