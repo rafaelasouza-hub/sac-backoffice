@@ -136,6 +136,7 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 .pb-recusado{background:#2a0d0d;color:#f87171}
 .pb-liberado{background:#0d1a2a;color:#22d3ee}
 .pb-atrasado{background:#2a0d0d;color:#f87171}
+.pb-orange{background:#2a1400;color:#fb923c}
 .p-loading{text-align:center;padding:3rem;color:#333;font-size:13px}
 .p-sem-dados{text-align:center;padding:2rem;color:#333;font-size:13px;font-style:italic}
 
@@ -191,6 +192,8 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
   <button class="tab-nav-btn" onclick="trocarTab('estornos')">Estornos & Reembolsos</button>
   <button class="tab-nav-btn" onclick="trocarTab('criticos')">⚠️ Clientes Críticos</button>
   <button class="tab-nav-btn" onclick="trocarTab('painel')">Painel</button>
+  <button class="tab-nav-btn" onclick="trocarTab('chargeback')">💳 Chargeback</button>
+  <button class="tab-nav-btn" onclick="trocarTab('budget')">💰 Budget CS</button>
   <button class="tab-nav-btn" onclick="trocarTab('config')">⚙️ Configurações</button>
 </div>
 
@@ -682,6 +685,508 @@ body{font-family:system-ui,sans-serif;background:#0a0a0a;color:#fff;min-height:1
 </div><!-- /tab-painel -->
 
 <!-- ════════════════════════════════════════════════════════
+     ABA CHARGEBACK
+════════════════════════════════════════════════════════ -->
+<div id="tab-chargeback" class="tab-page">
+<div class="painel-container">
+
+  <!-- Sub-nav -->
+  <div style="display:flex;gap:0;border-bottom:1px solid #222;margin-bottom:24px">
+    <button class="sub-tab-btn active" id="cb-sub-btn-dash"    onclick="cbTrocarSub('dash',this)">📊 Dashboard</button>
+    <button class="sub-tab-btn"         id="cb-sub-btn-import"  onclick="cbTrocarSub('import',this)">📥 Importar Relatório</button>
+    <button class="sub-tab-btn"         id="cb-sub-btn-fila"    onclick="cbTrocarSub('fila',this)">🔍 Fila de Análise</button>
+    <button class="sub-tab-btn"         id="cb-sub-btn-base"    onclick="cbTrocarSub('base',this)">📋 Base Consolidada</button>
+  </div>
+
+  <!-- ── SUB: DASHBOARD ── -->
+  <div id="cb-sub-dash">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <h2 style="font-size:18px;font-weight:600">Painel de Chargeback</h2>
+      <button class="painel-refresh" onclick="cbRenderDash()">↻ Atualizar</button>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="cards-grid" style="margin-bottom:16px">
+      <div class="p-card red">
+        <div class="lbl">Total Chargebacks</div>
+        <div class="val" id="cb-total">0</div>
+        <div class="sub">na base</div>
+      </div>
+      <div class="p-card amber">
+        <div class="lbl">Valor Total</div>
+        <div class="val" id="cb-valor-total" style="font-size:18px">R$ 0</div>
+        <div class="sub">líquido</div>
+      </div>
+      <div class="p-card cyan">
+        <div class="lbl">Ticket Médio</div>
+        <div class="val" id="cb-ticket-medio" style="font-size:18px">—</div>
+        <div class="sub">por caso</div>
+      </div>
+      <div class="p-card purple">
+        <div class="lbl">Mês Atual</div>
+        <div class="val" id="cb-mes-atual">0</div>
+        <div class="sub">chargebacks</div>
+      </div>
+    </div>
+
+    <!-- Status cards -->
+    <div class="cards-grid" style="margin-bottom:20px">
+      <div class="p-card amber">
+        <div class="lbl">Aguardando comprovante</div>
+        <div class="val" id="cb-st-aguardando">0</div>
+        <div class="sub" style="color:#888"></div>
+      </div>
+      <div class="p-card green">
+        <div class="lbl">Aprovados (liberados)</div>
+        <div class="val" id="cb-st-aprovado">0</div>
+        <div class="sub" style="color:#888"></div>
+      </div>
+      <div class="p-card red">
+        <div class="lbl">Barrados</div>
+        <div class="val" id="cb-st-barrado">0</div>
+        <div class="sub" style="color:#888"></div>
+      </div>
+      <div class="p-card orange">
+        <div class="lbl">Em análise</div>
+        <div class="val" id="cb-st-analise">0</div>
+        <div class="sub" style="color:#888"></div>
+      </div>
+    </div>
+
+    <!-- Status de Recuperação -->
+    <div class="p-chart" style="margin-bottom:20px;padding:16px 20px">
+      <h4 style="margin-bottom:14px;font-size:12px;color:#555;text-transform:uppercase;letter-spacing:0.5px">📦 Status de Recuperação</h4>
+      <div class="cards-grid" style="margin-bottom:0">
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Perdidos</div>
+          <div style="font-size:22px;font-weight:700;color:#f87171" id="cb-rec-perdido">0</div>
+          <div style="font-size:11px;color:#555;margin-top:3px" id="cb-rec-perdido-val">R$ 0,00</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Recuperados</div>
+          <div style="font-size:22px;font-weight:700;color:#4ade80" id="cb-rec-recuperado">0</div>
+          <div style="font-size:11px;color:#4ade80;margin-top:3px" id="cb-rec-recuperado-val">R$ 0,00</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Ag. Confirmação</div>
+          <div style="font-size:22px;font-weight:700;color:#fbbf24" id="cb-rec-aguardando">0</div>
+          <div style="font-size:11px;color:#555;margin-top:3px" id="cb-rec-aguardando-val">R$ 0,00</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Reembolsados</div>
+          <div style="font-size:22px;font-weight:700;color:#818cf8" id="cb-rec-reembolsado">0</div>
+          <div style="font-size:11px;color:#555;margin-top:3px" id="cb-rec-reembolsado-val">R$ 0,00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cruzamento Fila vs Chargeback -->
+    <div class="p-chart" style="margin-bottom:20px;padding:20px 24px">
+      <h4 style="margin-bottom:16px;font-size:13px;color:#aaa;text-transform:none;letter-spacing:0">⚠️ Análise de Risco — Pedidos Analisados × Chargebacks</h4>
+      <div class="cards-grid" style="margin-bottom:0">
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Analisados (fila)</div>
+          <div style="font-size:24px;font-weight:600;color:#a855f7" id="cb-rx-analisados">0</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Viraram chargeback</div>
+          <div style="font-size:24px;font-weight:600;color:#f87171" id="cb-rx-virou">0</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Aprovados indevidamente</div>
+          <div style="font-size:24px;font-weight:600;color:#fbbf24" id="cb-rx-indevido">0</div>
+          <div style="font-size:11px;color:#555;margin-top:4px">aprovado na análise → virou CB</div>
+        </div>
+        <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:14px 16px">
+          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Taxa de risco não detectado</div>
+          <div style="font-size:24px;font-weight:600;color:#fb923c" id="cb-rx-taxa">—</div>
+          <div style="font-size:11px;color:#555;margin-top:4px">% aprovados que viraram CB</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico mensal -->
+    <div class="p-chart" style="margin-bottom:20px">
+      <h4>Evolução mensal</h4>
+      <div style="position:relative;width:100%;height:220px">
+        <canvas id="cbChartMensal"></canvas>
+      </div>
+    </div>
+
+    <!-- Últimos chargebacks -->
+    <div class="tbl-recentes">
+      <div class="tbl-recentes-header">
+        <h4>Últimos chargebacks</h4>
+        <span id="cb-dash-count" style="font-size:12px;color:#444"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="p-tbl">
+          <thead><tr>
+            <th>ID Pedido</th><th>Nome</th><th>Valor Líquido</th><th>Criado em</th><th>Origem</th><th>Status Análise</th><th>Recuperação</th><th>Obs</th>
+          </tr></thead>
+          <tbody id="cb-dash-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /dash -->
+
+  <!-- ── SUB: IMPORTAR ── -->
+  <div id="cb-sub-import" style="display:none">
+    <div style="max-width:680px;margin:0 auto">
+      <div class="form-card">
+        <div class="form-header">
+          <span class="tag">APPMAX</span>
+          <h2>Importar Relatório de Chargeback</h2>
+          <p>Cole o conteúdo do Excel ou CSV exportado do APPMAX. O sistema vai identificar novos registros e ignorar duplicatas pelo <strong>id_pedido</strong>.</p>
+        </div>
+
+        <div class="field">
+          <label>Cole aqui os dados (Excel copiado ou CSV)</label>
+          <textarea id="cb-import-raw" placeholder="Cole aqui o conteúdo copiado do Excel/Google Sheets. Inclua o cabeçalho na primeira linha..." style="min-height:180px;font-size:12px;font-family:monospace;line-height:1.5"></textarea>
+        </div>
+
+        <div id="cb-import-preview" style="display:none;margin-bottom:1rem">
+          <div style="font-size:12px;color:#555;margin-bottom:8px;font-weight:500">PRÉ-VISUALIZAÇÃO</div>
+          <div id="cb-import-stats" style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap"></div>
+          <div style="overflow-x:auto;max-height:220px;border:1px solid #1a1a1a;border-radius:8px">
+            <table class="p-tbl" id="cb-import-table">
+              <thead><tr id="cb-import-thead"></tr></thead>
+              <tbody id="cb-import-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="submit-btn" style="flex:1" onclick="cbAnalisarImport()">🔍 Analisar</button>
+          <button class="submit-btn" style="flex:1;background:linear-gradient(135deg,#059669,#4ade80)" id="cb-import-confirmar" onclick="cbConfirmarImport()" disabled>✅ Importar novos</button>
+        </div>
+        <div class="msg msg-ok" id="cb-import-ok" style="display:none">✅ Importação concluída!</div>
+        <div class="msg msg-erro" id="cb-import-err" style="display:none">❌ Erro: cole os dados e tente novamente.</div>
+      </div>
+    </div>
+  </div><!-- /import -->
+
+  <!-- ── SUB: FILA DE ANÁLISE ── -->
+  <div id="cb-sub-fila" style="display:none">
+    <div style="max-width:680px;margin:0 auto">
+      <div class="form-card" style="margin-bottom:24px">
+        <div class="form-header">
+          <span class="tag" style="background:#1a2a1a;color:#4ade80">Análise</span>
+          <h2>Registrar Pedido para Análise</h2>
+          <p>Pedidos apontados pelo sistema como suspeitos — registre aqui para acompanhamento e cruzamento com chargebacks.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Nº do pedido *</label>
+            <input type="text" id="fa-pedido" placeholder="Ex: 1234567">
+          </div>
+          <div class="field">
+            <label>Nome do cliente</label>
+            <input type="text" id="fa-nome" placeholder="Nome completo">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Valor (R$)</label>
+            <input type="text" id="fa-valor" placeholder="0,00" oninput="mascaraValor(this)">
+          </div>
+          <div class="field">
+            <label>Origem / Plataforma</label>
+            <select id="fa-origem">
+              <option value="">Selecione...</option>
+              <option>Mercado Livre</option>
+              <option>Shopee</option>
+              <option>KaBuM</option>
+              <option>Site</option>
+              <option>TikTok Shop</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Motivo da suspeita</label>
+          <textarea id="fa-motivo" placeholder="Ex: Endereço divergente, CPF em blacklist, comportamento atípico..." style="min-height:70px"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Analista responsável</label>
+            <select id="fa-analista"></select>
+          </div>
+          <div class="field">
+            <label>Decisão tomada *</label>
+            <select id="fa-decisao">
+              <option value="">Selecione...</option>
+              <option value="Aguardando comprovante">Aguardando comprovante</option>
+              <option value="Aprovado">Aprovado (liberado)</option>
+              <option value="Barrado">Barrado</option>
+              <option value="Em análise">Em análise</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Observações</label>
+          <textarea id="fa-obs" placeholder="Comprovante recebido, contato com cliente, etc..." style="min-height:60px"></textarea>
+        </div>
+        <button class="submit-btn" id="fa-btn" onclick="cbRegistrarFila()">Registrar na fila</button>
+        <div class="msg msg-ok" id="fa-msg-ok" style="display:none">✅ Registrado!</div>
+        <div class="msg msg-erro" id="fa-msg-err" style="display:none">❌ Preencha pedido e decisão.</div>
+      </div>
+
+      <!-- Lista da fila -->
+      <div class="tbl-recentes">
+        <div class="tbl-recentes-header">
+          <h4>Fila de análise</h4>
+          <span id="fa-count" style="font-size:12px;color:#444"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="p-tbl">
+            <thead><tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Origem</th><th>Decisão</th><th>Analista</th><th>Virou CB?</th><th></th></tr></thead>
+            <tbody id="fa-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div><!-- /fila -->
+
+  <!-- ── SUB: BASE CONSOLIDADA ── -->
+  <div id="cb-sub-base" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px">
+      <h3 style="font-size:15px;font-weight:600;color:#aaa">Base consolidada de chargebacks</h3>
+      <div style="display:flex;gap:8px">
+        <button class="painel-refresh" onclick="cbRenderBase()">↻ Atualizar</button>
+        <button class="painel-refresh" style="color:#f87171;border-color:#3a1a1a" onclick="cbLimparBase()">🗑 Limpar base</button>
+      </div>
+    </div>
+    <div style="background:#111;border:1px solid #222;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:12px;color:#555">
+      <strong style="color:#aaa" id="cb-base-info">0 registros</strong> · Importados via relatório APPMAX · Deduplicados por id_pedido
+    </div>
+    <div style="overflow-x:auto">
+      <table class="p-tbl">
+        <thead><tr>
+          <th>ID Pedido</th><th>Nome</th><th>Documento</th><th>Valor Líquido</th><th>Parcelas</th><th>Tipo Pag.</th><th>Origem</th><th>Criado em</th><th>Status Análise</th><th>Recuperação</th><th></th>
+        </tr></thead>
+        <tbody id="cb-base-tbody"></tbody>
+      </table>
+    </div>
+  </div><!-- /base -->
+
+</div><!-- /painel-container -->
+</div><!-- /tab-chargeback -->
+
+<!-- ════════════════════════════════════════════════════════
+     ABA BUDGET CS
+════════════════════════════════════════════════════════ -->
+<div id="tab-budget" class="tab-page">
+<div class="painel-container">
+
+  <!-- Sub-nav -->
+  <div style="display:flex;gap:0;border-bottom:1px solid #222;margin-bottom:24px">
+    <button class="sub-tab-btn active" onclick="budgetTrocarSub('solicitar',this)">📝 Nova Solicitação</button>
+    <button class="sub-tab-btn"        onclick="budgetTrocarSub('aprovar',this)">✅ Aprovar / Negar</button>
+    <button class="sub-tab-btn"        onclick="budgetTrocarSub('painel',this)">📊 Painel do Mês</button>
+  </div>
+
+  <!-- ── SUB: SOLICITAR ── -->
+  <div id="budget-sub-solicitar">
+    <div style="max-width:640px;margin:0 auto">
+      <div class="form-card">
+        <div class="form-header">
+          <span class="tag" style="background:#1a2a0a;color:#86efac">💰 Budget CS</span>
+          <h2>Nova Solicitação de Budget</h2>
+          <p>Preencha os dados do caso. A solicitação será avaliada pela gestora antes de ser efetivada.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Solicitante *</label>
+            <select id="bg-solicitante"></select>
+          </div>
+          <div class="field">
+            <label>Nº do pedido *</label>
+            <input type="text" id="bg-pedido" placeholder="Ex: 123456789">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Canal</label>
+            <select id="bg-canal">
+              <option value="">Selecione...</option>
+              <option>Mercado Livre</option>
+              <option>Shopee</option>
+              <option>KaBuM</option>
+              <option>WhatsApp</option>
+              <option>Site</option>
+              <option>TikTok Shop</option>
+              <option>Reclame Aqui</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nome do cliente</label>
+            <input type="text" id="bg-cliente" placeholder="Nome completo">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tipo de uso *</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="bg-tipo-grid">
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Upgrade de produto</button>
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Reembolso parcial</button>
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Cupom / desconto</button>
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Frete cortesia</button>
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Brinde / presente</button>
+            <button class="tipo-btn" onclick="bgSelTipo(this)">Outro</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Valor solicitado (R$) *</label>
+            <input type="text" id="bg-valor" placeholder="0,00" oninput="mascaraValor(this)">
+          </div>
+          <div class="field" id="bg-outro-wrap" style="display:none">
+            <label>Especificar tipo</label>
+            <input type="text" id="bg-outro" placeholder="Descreva o tipo de uso...">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Justificativa / contexto do caso *</label>
+          <textarea id="bg-justificativa" placeholder="Explique o motivo da solicitação, histórico do cliente, impacto esperado..." style="min-height:90px"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Observações adicionais</label>
+          <textarea id="bg-obs" placeholder="Links de protocolo, prints, etc..." style="min-height:60px"></textarea>
+        </div>
+
+        <!-- Saldo disponível no mês -->
+        <div style="background:#0d1a0a;border:1px solid #166534;border-radius:10px;padding:14px 16px;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;color:#4ade80;font-weight:500">💰 Saldo disponível este mês</span>
+          <span style="font-size:18px;font-weight:700;color:#4ade80" id="bg-saldo-form">—</span>
+        </div>
+
+        <button class="submit-btn" id="bg-btn-enviar" onclick="bgEnviarSolicitacao()" style="background:linear-gradient(135deg,#059669,#4ade80)">Enviar solicitação</button>
+        <div class="msg msg-ok" id="bg-msg-ok" style="display:none">✅ Solicitação enviada! Aguardando aprovação da gestora.</div>
+        <div class="msg msg-erro" id="bg-msg-err" style="display:none">❌ Preencha todos os campos obrigatórios.</div>
+        <div class="msg" id="bg-msg-saldo" style="display:none;background:#2a1f00;border:1px solid #a16207;color:#fbbf24">⚠️ Saldo insuficiente para esta solicitação este mês.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB: APROVAR ── -->
+  <div id="budget-sub-aprovar" style="display:none">
+
+    <!-- Login gestor -->
+    <div id="bg-login" style="max-width:360px;margin:60px auto">
+      <div class="p-chart" style="padding:2rem">
+        <h4 style="margin-bottom:1.5rem;font-size:14px;color:#888;text-transform:none;letter-spacing:0">🔒 Acesso restrito — Gestora</h4>
+        <div class="est-field">
+          <label>Senha</label>
+          <input type="password" id="bg-senha" placeholder="Senha da gestora" onkeydown="if(event.key==='Enter')bgVerificarSenha()">
+        </div>
+        <button class="est-btn" onclick="bgVerificarSenha()" style="margin-top:0.75rem">Entrar</button>
+        <div style="display:none;color:#f87171;font-size:12px;margin-top:8px" id="bg-senha-err">Senha incorreta.</div>
+      </div>
+    </div>
+
+    <div id="bg-aprovacao-wrap" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <h3 style="font-size:16px;font-weight:600">Solicitações pendentes</h3>
+        <button class="painel-refresh" onclick="bgRenderPendentes()">↻ Atualizar</button>
+      </div>
+
+      <!-- Saldo do mês no topo -->
+      <div class="cards-grid" style="margin-bottom:20px">
+        <div class="p-card green"><div class="lbl">Budget mensal</div><div class="val" id="bg-ap-budget">R$ 2.000</div><div class="sub">mês atual</div></div>
+        <div class="p-card red"><div class="lbl">Comprometido</div><div class="val" id="bg-ap-usado" style="font-size:20px">R$ 0</div><div class="sub">aprovado no mês</div></div>
+        <div class="p-card green"><div class="lbl">Saldo disponível</div><div class="val" id="bg-ap-saldo" style="font-size:20px">R$ 2.000</div><div class="sub">para aprovação</div></div>
+        <div class="p-card amber"><div class="lbl">Pendentes</div><div class="val" id="bg-ap-pendentes">0</div><div class="sub">aguardando decisão</div></div>
+      </div>
+
+      <div id="bg-pendentes-lista"></div>
+
+      <div style="margin-top:32px;border-top:1px solid #1a1a1a;padding-top:24px">
+        <h4 style="font-size:13px;font-weight:500;color:#555;margin-bottom:16px;text-transform:uppercase;letter-spacing:0.5px">Histórico do mês</h4>
+        <div style="overflow-x:auto">
+          <table class="p-tbl">
+            <thead><tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Tipo</th><th>Valor</th><th>Solicitante</th><th>Status</th><th>Decidido por</th><th>Motivo negação</th></tr></thead>
+            <tbody id="bg-historico-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUB: PAINEL ── -->
+  <div id="budget-sub-painel" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <h2 style="font-size:18px;font-weight:600">Painel Budget CS</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:12px;color:#555">Mês:</label>
+        <select id="bg-filtro-mes" onchange="bgRenderPainel()" style="padding:5px 10px;font-size:12px;border:1px solid #2a2a2a;border-radius:8px;background:#0a0a0a;color:#aaa;font-family:inherit"></select>
+        <button class="painel-refresh" onclick="bgRenderPainel()">↻ Atualizar</button>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="cards-grid" style="margin-bottom:16px">
+      <div class="p-card green"><div class="lbl">Budget do mês</div><div class="val" id="bgp-budget" style="font-size:20px">R$ 2.000</div><div class="sub"></div></div>
+      <div class="p-card red"><div class="lbl">Utilizado</div><div class="val" id="bgp-utilizado" style="font-size:20px">R$ 0</div><div class="sub">aprovado e efetivado</div></div>
+      <div class="p-card green"><div class="lbl">Saldo restante</div><div class="val" id="bgp-saldo" style="font-size:20px">R$ 2.000</div><div class="sub"></div></div>
+      <div class="p-card purple"><div class="lbl">% utilizado</div><div class="val" id="bgp-pct">0%</div><div class="sub">do budget mensal</div></div>
+    </div>
+    <div class="cards-grid" style="margin-bottom:20px">
+      <div class="p-card amber"><div class="lbl">Solicitações</div><div class="val" id="bgp-total">0</div><div class="sub">no mês</div></div>
+      <div class="p-card green"><div class="lbl">Aprovadas</div><div class="val" id="bgp-aprovadas">0</div><div class="sub"></div></div>
+      <div class="p-card red"><div class="lbl">Negadas</div><div class="val" id="bgp-negadas">0</div><div class="sub"></div></div>
+      <div class="p-card cyan"><div class="lbl">Pendentes</div><div class="val" id="bgp-pendentes">0</div><div class="sub"></div></div>
+    </div>
+
+    <!-- Barra de uso -->
+    <div class="p-chart" style="margin-bottom:20px;padding:20px 24px">
+      <h4 style="margin-bottom:14px">Utilização do budget</h4>
+      <div style="background:#1a1a1a;border-radius:8px;height:20px;overflow:hidden;margin-bottom:8px">
+        <div id="bgp-barra" style="height:20px;border-radius:8px;background:linear-gradient(90deg,#059669,#4ade80);transition:width .5s;width:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#555">
+        <span>R$ 0</span><span id="bgp-barra-label">R$ 0 / R$ 2.000</span><span>R$ 2.000</span>
+      </div>
+    </div>
+
+    <!-- Por tipo -->
+    <div class="charts-grid" style="margin-bottom:20px">
+      <div class="p-chart">
+        <h4>Por tipo de uso</h4>
+        <div id="bgp-por-tipo"></div>
+      </div>
+      <div class="p-chart">
+        <h4>Por solicitante</h4>
+        <div id="bgp-por-solicitante"></div>
+      </div>
+    </div>
+
+    <!-- Tabela detalhada -->
+    <div class="tbl-recentes">
+      <div class="tbl-recentes-header">
+        <h4>Detalhamento do mês</h4>
+        <span id="bgp-count" style="font-size:12px;color:#444"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="p-tbl">
+          <thead><tr><th>Data</th><th>Pedido</th><th>Cliente</th><th>Canal</th><th>Tipo</th><th>Valor</th><th>Solicitante</th><th>Status</th><th>Justificativa</th></tr></thead>
+          <tbody id="bgp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /tab-budget -->
+
+<!-- ════════════════════════════════════════════════════════
      ABA CONFIGURAÇÕES
 ════════════════════════════════════════════════════════ -->
 <div id="tab-config" class="tab-page">
@@ -850,9 +1355,11 @@ function aplicarCfgFormularios() {
 
 // ─── TABS ────────────────────────────────────────────────
 function trocarTab(aba) {
-  const abas = ['sac','estornos','criticos','painel','config'];
+  const abas = ['sac','estornos','criticos','painel','chargeback','budget','config'];
   document.querySelectorAll('.tab-nav-btn').forEach((b,i) => b.classList.toggle('active', abas[i]===aba));
   document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id==='tab-'+aba));
+  if(aba==='chargeback') { cbRenderDash(); cbRenderFila(); cbRenderBase(); }
+  if(aba==='budget') { bgAtualizarSaldo(); bgAtualizarSolicitanteSelects(); bgPopularFiltroMes(); bgRenderPainel(); }
 }
 
 function trocarSubTab(aba, btn) {
@@ -1340,11 +1847,716 @@ function verificarSenha(){
 
 // ─── INIT ─────────────────────────────────────────────────
 (function init(){
-  // Carregar configurações e aplicar nos selects
   renderConfigTags('responsaveis');
   renderConfigTags('motivos');
   aplicarCfgFormularios();
 })();
+
+// ══════════════════════════════════════════════════════════
+// CHARGEBACK MODULE
+// ══════════════════════════════════════════════════════════
+
+// ─── STORAGE ─────────────────────────────────────────────
+function cbGetBase() { try { return JSON.parse(localStorage.getItem('cellfy_cb_base')) || []; } catch(e) { return []; } }
+function cbSaveBase(data) { localStorage.setItem('cellfy_cb_base', JSON.stringify(data)); }
+function cbGetFila() { try { return JSON.parse(localStorage.getItem('cellfy_cb_fila')) || []; } catch(e) { return []; } }
+function cbSaveFila(data) { localStorage.setItem('cellfy_cb_fila', JSON.stringify(data)); }
+
+let cbChartMensalInstance = null;
+let cbImportPendente = []; // rows prontos para confirmar
+
+// ─── SUB-ABA NAV ─────────────────────────────────────────
+function cbTrocarSub(sub, btn) {
+  ['dash','import','fila','base'].forEach(s => {
+    const el = document.getElementById('cb-sub-'+s);
+    if(el) el.style.display = s===sub ? 'block' : 'none';
+  });
+  document.querySelectorAll('#tab-chargeback .sub-tab-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(sub==='fila') { cbRenderFila(); cbAtualizarAnalistaSelect(); }
+  if(sub==='base') cbRenderBase();
+  if(sub==='dash') cbRenderDash();
+}
+
+function cbFmtBRL(v) {
+  const n = parseFloat(String(v).replace(',','.'));
+  if(isNaN(n)) return '—';
+  return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────
+function cbRenderDash() {
+  const base = cbGetBase();
+  const fila = cbGetFila();
+
+  // KPIs
+  const total = base.length;
+  const valorTotal = base.reduce((s,r) => s + (parseFloat(String(r.total_liquido||r.valor||0).replace(',','.'))||0), 0);
+  const ticket = total > 0 ? valorTotal/total : 0;
+
+  const hoje = new Date();
+  const mesAtualKey = hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
+  const mesAtual = base.filter(r => {
+    const d = r.criado_em || r.data_pagamento || '';
+    return d.startsWith(mesAtualKey.slice(0,7)) || (d.includes('/') && (() => {
+      const p = d.split(/[/ ]/);
+      if(p.length>=3) { const iso=`${p[2]}-${p[1].padStart(2,'0')}`; return iso===mesAtualKey; }
+      return false;
+    })());
+  }).length;
+
+  document.getElementById('cb-total').textContent = total;
+  document.getElementById('cb-valor-total').textContent = 'R$ '+valorTotal.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('cb-ticket-medio').textContent = total>0 ? 'R$ '+ticket.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  document.getElementById('cb-mes-atual').textContent = mesAtual;
+
+  // Status (mapeado do campo status_analise que registramos)
+  const stAg  = base.filter(r=>(r.status_analise||'').includes('Aguardando')).length;
+  const stAp  = base.filter(r=>(r.status_analise||'').includes('Aprovado')).length;
+  const stBar = base.filter(r=>(r.status_analise||'').includes('Barrado')).length;
+  const stAn  = base.filter(r=>(r.status_analise||'').toLowerCase().includes('análise')||r.status_analise==='').length;
+  document.getElementById('cb-st-aguardando').textContent = stAg;
+  document.getElementById('cb-st-aprovado').textContent   = stAp;
+  document.getElementById('cb-st-barrado').textContent    = stBar;
+  document.getElementById('cb-st-analise').textContent    = stAn;
+
+  // Status de recuperação
+  const recMap = {
+    'Perdido':             { id:'cb-rec-perdido',     cor:'#f87171' },
+    'Recuperado':          { id:'cb-rec-recuperado',  cor:'#4ade80' },
+    'Ag. Confirmação':     { id:'cb-rec-aguardando',  cor:'#fbbf24' },
+    'Reembolsado':         { id:'cb-rec-reembolsado', cor:'#818cf8' }
+  };
+  Object.entries(recMap).forEach(([status, cfg]) => {
+    const rows = base.filter(r=>(r.status_recuperacao||'')=== status);
+    const valTotal = rows.reduce((s,r)=>s+(parseFloat(String(r.total_liquido||r.valor||0).replace(',','.'))||0),0);
+    const el = document.getElementById(cfg.id);
+    const elVal = document.getElementById(cfg.id+'-val');
+    if(el) el.textContent = rows.length;
+    if(elVal) { elVal.textContent = cbFmtBRL(valTotal); elVal.style.color = rows.length>0?cfg.cor:'#555'; }
+  });
+
+  // Cruzamento Fila × Base
+  const totalAnalisados = fila.length;
+  // pedidos da fila que aparecem na base de chargebacks
+  const baseIds = new Set(base.map(r=>String(r.id_pedido||'').trim()));
+  const virouCB = fila.filter(f => baseIds.has(String(f.pedido||'').trim())).length;
+  // aprovados na fila que viraram chargeback (risco não detectado)
+  const indevido = fila.filter(f => (f.decisao||'').includes('Aprovado') && baseIds.has(String(f.pedido||'').trim())).length;
+  const taxa = totalAnalisados > 0 ? Math.round((indevido / totalAnalisados)*100) : null;
+
+  document.getElementById('cb-rx-analisados').textContent = totalAnalisados;
+  document.getElementById('cb-rx-virou').textContent      = virouCB;
+  document.getElementById('cb-rx-indevido').textContent   = indevido;
+  document.getElementById('cb-rx-taxa').textContent       = taxa !== null ? taxa+'%' : '—';
+
+  // Gráfico mensal
+  const porMes = {};
+  base.forEach(r => {
+    const raw = r.criado_em || r.data_pagamento || '';
+    let key = '—';
+    if(raw) {
+      const m1 = raw.match(/^(\d{4})-(\d{2})/);
+      const m2 = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if(m1) key = m1[1]+'-'+m1[2];
+      else if(m2) key = m2[3]+'-'+m2[2];
+    }
+    if(key!=='—') porMes[key] = (porMes[key]||0)+1;
+  });
+  const meses = Object.keys(porMes).sort();
+  const labels = meses.map(k => { const [y,m]=k.split('-'); return new Date(parseInt(y),parseInt(m)-1,1).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.',''); });
+  const vals = meses.map(k => porMes[k]);
+
+  const ctx = document.getElementById('cbChartMensal');
+  if(ctx) {
+    if(cbChartMensalInstance) { cbChartMensalInstance.destroy(); cbChartMensalInstance=null; }
+    cbChartMensalInstance = new Chart(ctx, {
+      type:'bar',
+      data:{labels,datasets:[{label:'Chargebacks',data:vals,backgroundColor:'rgba(248,113,113,0.7)',borderColor:'#f87171',borderWidth:1,borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1a1a1a'},ticks:{color:'#666',font:{size:11}}},y:{grid:{color:'#1a1a1a'},ticks:{color:'#666',font:{size:11},stepSize:1}}}}
+    });
+  }
+
+  // Tabela últimos
+  const tbody = document.getElementById('cb-dash-tbody');
+  document.getElementById('cb-dash-count').textContent = total+' registros';
+  tbody.innerHTML = base.slice().reverse().slice(0,30).map(r => {
+    const st = r.status_analise||'—';
+    const stCls = st.includes('Aprovado')?'pb-resolvido':st.includes('Barrado')?'pb-cancelado':st.includes('Aguardando')?'pb-andamento':'pb-aberto';
+    const rec = r.status_recuperacao||'';
+    const recCls = rec==='Recuperado'?'pb-resolvido':rec==='Perdido'?'pb-cancelado':rec==='Reembolsado'?'pb-aberto':rec?'pb-andamento':'';
+    return `<tr>
+      <td style="color:#a855f7;font-weight:500">${r.id_pedido||'—'}</td>
+      <td style="color:#aaa">${r.nome||'—'} ${r.sobrenome||''}</td>
+      <td style="color:#4ade80">${cbFmtBRL(r.total_liquido||r.valor)}</td>
+      <td style="color:#555;white-space:nowrap">${r.criado_em||r.data_pagamento||'—'}</td>
+      <td style="color:#666">${r.origem||r.utm_source||'—'}</td>
+      <td><span class="p-badge ${stCls}">${st}</span></td>
+      <td>${rec ? `<span class="p-badge ${recCls}">${rec}</span>` : '<span style="color:#333">—</span>'}</td>
+      <td style="color:#555;font-size:11px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r._obs||'—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="p-sem-dados">Nenhum chargeback na base. Importe o relatório.</td></tr>';
+}
+
+// ─── IMPORTAR RELATÓRIO ───────────────────────────────────
+const CB_COLUNAS = ['id_pedido','total_venda','desconto','parcelas','total_liquido','taxa_parcelamento','valor_frete','tipo_frete','origem','tipo_pagamento','status','hash','criado_em','utm_source','utm_medium','utm_campaign','utm_content','utm_term','data_pagamento','nota_fiscal','pedido_venda','nome','sobrenome','numero_documento','email','telefone','rua','numero','complemento','bairro','cidade','estado','cep','país'];
+
+function cbParseTSV(raw) {
+  const lines = raw.trim().split('\n').filter(l=>l.trim());
+  if(lines.length < 2) return [];
+  const header = lines[0].split('\t').map(h=>h.trim().toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,''));
+  return lines.slice(1).map(line => {
+    const cols = line.split('\t');
+    const obj = {};
+    header.forEach((h,i) => { obj[h] = (cols[i]||'').trim(); });
+    return obj;
+  });
+}
+
+function cbAnalisarImport() {
+  const raw = document.getElementById('cb-import-raw').value.trim();
+  if(!raw) {
+    document.getElementById('cb-import-err').style.display='block';
+    setTimeout(()=>document.getElementById('cb-import-err').style.display='none',3000);
+    return;
+  }
+  const parsed = cbParseTSV(raw);
+  if(parsed.length===0) {
+    document.getElementById('cb-import-err').style.display='block';
+    setTimeout(()=>document.getElementById('cb-import-err').style.display='none',3000);
+    return;
+  }
+  const base = cbGetBase();
+  const existentes = new Set(base.map(r=>String(r.id_pedido||'').trim()));
+  const novos    = parsed.filter(r => r.id_pedido && !existentes.has(String(r.id_pedido).trim()));
+  const dup      = parsed.filter(r => r.id_pedido &&  existentes.has(String(r.id_pedido).trim()));
+
+  cbImportPendente = novos;
+
+  // Stats
+  const stats = document.getElementById('cb-import-stats');
+  stats.innerHTML = [
+    `<span style="background:#1a2a1a;border:1px solid #166534;color:#4ade80;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500">${novos.length} novos</span>`,
+    `<span style="background:#2a1a0d;border:1px solid #a16207;color:#fbbf24;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500">${dup.length} duplicatas ignoradas</span>`,
+    `<span style="background:#1a1a2e;border:1px solid #3730a3;color:#818cf8;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500">${parsed.length} total no relatório</span>`
+  ].join('');
+
+  // Preview table (primeiros 10 novos)
+  const thead = document.getElementById('cb-import-thead');
+  const tbody = document.getElementById('cb-import-tbody');
+  const cols = ['id_pedido','nome','sobrenome','total_liquido','origem','criado_em','tipo_pagamento'];
+  thead.innerHTML = cols.map(c=>`<th>${c}</th>`).join('');
+  tbody.innerHTML = novos.slice(0,10).map(r=>
+    `<tr>${cols.map(c=>`<td style="color:#aaa">${r[c]||'—'}</td>`).join('')}</tr>`
+  ).join('') || '<tr><td colspan="7" class="p-sem-dados">Nenhum registro novo</td></tr>';
+
+  document.getElementById('cb-import-preview').style.display = 'block';
+  document.getElementById('cb-import-confirmar').disabled = (novos.length===0);
+}
+
+function cbConfirmarImport() {
+  if(!cbImportPendente || cbImportPendente.length===0) return;
+  const base = cbGetBase();
+  // adiciona status_analise padrão
+  const agora = new Date().toLocaleDateString('pt-BR');
+  cbImportPendente.forEach(r => {
+    r.status_analise = r.status_analise || '';
+    r._importado_em  = agora;
+    r._obs           = '';
+  });
+  cbSaveBase([...base, ...cbImportPendente]);
+  cbImportPendente = [];
+  document.getElementById('cb-import-raw').value = '';
+  document.getElementById('cb-import-preview').style.display = 'none';
+  document.getElementById('cb-import-confirmar').disabled = true;
+  document.getElementById('cb-import-ok').style.display = 'block';
+  setTimeout(()=>document.getElementById('cb-import-ok').style.display='none',4000);
+}
+
+// ─── FILA DE ANÁLISE ─────────────────────────────────────
+function cbAtualizarAnalistaSelect() {
+  const sel = document.getElementById('fa-analista');
+  if(!sel) return;
+  const cfg = getCfg();
+  sel.innerHTML = '<option value="">Selecione...</option>' + cfg.responsaveis.map(r=>`<option>${r}</option>`).join('');
+}
+
+function cbRegistrarFila() {
+  const pedido  = document.getElementById('fa-pedido').value.trim();
+  const decisao = document.getElementById('fa-decisao').value;
+  if(!pedido || !decisao) {
+    document.getElementById('fa-msg-err').style.display='block';
+    setTimeout(()=>document.getElementById('fa-msg-err').style.display='none',3000);
+    return;
+  }
+  const fila = cbGetFila();
+  const base = cbGetBase();
+  const baseIds = new Set(base.map(r=>String(r.id_pedido||'').trim()));
+  const entrada = {
+    data:     new Date().toLocaleDateString('pt-BR'),
+    pedido,
+    nome:     document.getElementById('fa-nome').value.trim(),
+    valor:    document.getElementById('fa-valor').value.trim(),
+    origem:   document.getElementById('fa-origem').value,
+    motivo:   document.getElementById('fa-motivo').value.trim(),
+    analista: document.getElementById('fa-analista').value,
+    decisao,
+    obs:      document.getElementById('fa-obs').value.trim(),
+    virou_cb: baseIds.has(pedido) ? 'Sim' : 'Não'
+  };
+  fila.push(entrada);
+  cbSaveFila(fila);
+  ['fa-pedido','fa-nome','fa-valor','fa-motivo','fa-obs'].forEach(id=>document.getElementById(id).value='');
+  ['fa-origem','fa-decisao','fa-analista'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fa-msg-ok').style.display='block';
+  setTimeout(()=>document.getElementById('fa-msg-ok').style.display='none',3000);
+  cbRenderFila();
+}
+
+function cbRenderFila() {
+  const fila   = cbGetFila();
+  const base   = cbGetBase();
+  const baseIds = new Set(base.map(r=>String(r.id_pedido||'').trim()));
+  const tbody  = document.getElementById('fa-tbody');
+  document.getElementById('fa-count').textContent = fila.length+' registros';
+  const decCls = {
+    'Aprovado':'pb-resolvido','Barrado':'pb-cancelado',
+    'Aguardando comprovante':'pb-andamento','Em análise':'pb-aberto'
+  };
+  tbody.innerHTML = fila.slice().reverse().map((r,idx)=>{
+    const virou = baseIds.has(String(r.pedido||'').trim());
+    const virouBadge = virou
+      ? '<span class="p-badge pb-cancelado">⚠ Sim</span>'
+      : '<span class="p-badge pb-resolvido">Não</span>';
+    return `<tr>
+      <td style="color:#555;white-space:nowrap">${r.data||'—'}</td>
+      <td style="color:#a855f7;font-weight:500">${r.pedido||'—'}</td>
+      <td style="color:#aaa">${r.nome||'—'}</td>
+      <td style="color:#4ade80">${r.valor?'R$ '+r.valor:'—'}</td>
+      <td style="color:#666">${r.origem||'—'}</td>
+      <td><span class="p-badge ${decCls[r.decisao]||'pb-aberto'}">${r.decisao||'—'}</span></td>
+      <td style="color:#888">${r.analista||'—'}</td>
+      <td>${virouBadge}</td>
+      <td><button onclick="cbRemoverFila(${fila.length-1-idx})" style="background:transparent;border:none;color:#444;cursor:pointer;font-size:14px" title="Remover">×</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="p-sem-dados">Nenhum pedido na fila de análise</td></tr>';
+}
+
+function cbRemoverFila(idx) {
+  const fila = cbGetFila();
+  fila.splice(idx,1);
+  cbSaveFila(fila);
+  cbRenderFila();
+}
+
+// ─── BASE CONSOLIDADA ─────────────────────────────────────
+function cbRenderBase() {
+  const base = cbGetBase();
+  document.getElementById('cb-base-info').textContent = base.length+' registros';
+  const tbody = document.getElementById('cb-base-tbody');
+  const decCls = {
+    'Aprovado':'pb-resolvido','Barrado':'pb-cancelado',
+    'Aguardando comprovante':'pb-andamento','Em análise':'pb-aberto',
+    '':'pb-aberto'
+  };
+  const recCls = {
+    'Recuperado':'pb-resolvido','Perdido':'pb-cancelado',
+    'Ag. Confirmação':'pb-andamento','Reembolsado':'pb-aberto','':{} 
+  };
+  tbody.innerHTML = base.slice().reverse().map((r, iRev) => {
+    const idx = base.length - 1 - iRev;
+    const st  = r.status_analise||'—';
+    const stCls = decCls[r.status_analise||''] || 'pb-aberto';
+    const rec   = r.status_recuperacao||'';
+    return `<tr>
+      <td style="color:#a855f7;font-weight:500">${r.id_pedido||'—'}</td>
+      <td style="color:#aaa">${r.nome||''} ${r.sobrenome||''}</td>
+      <td style="color:#666">${r.numero_documento||'—'}</td>
+      <td style="color:#4ade80">${cbFmtBRL(r.total_liquido)}</td>
+      <td style="color:#555;text-align:center">${r.parcelas||'—'}</td>
+      <td style="color:#888">${r.tipo_pagamento||'—'}</td>
+      <td style="color:#666">${r.origem||r.utm_source||'—'}</td>
+      <td style="color:#555;white-space:nowrap">${r.criado_em||r.data_pagamento||'—'}</td>
+      <td><span class="p-badge ${stCls}">${st}</span></td>
+      <td>
+        <select onchange="cbAtualizarRecuperacao(${idx},this.value)"
+          style="padding:4px 8px;font-size:11px;border:1px solid #2a2a2a;border-radius:6px;background:#0a0a0a;color:${rec==='Recuperado'?'#4ade80':rec==='Perdido'?'#f87171':rec==='Ag. Confirmação'?'#fbbf24':rec==='Reembolsado'?'#818cf8':'#555'};font-family:inherit;cursor:pointer">
+          <option value="" ${!rec?'selected':''}>— sem status —</option>
+          <option value="Ag. Confirmação" ${rec==='Ag. Confirmação'?'selected':''}>⏳ Ag. Confirmação</option>
+          <option value="Recuperado"      ${rec==='Recuperado'?'selected':''}>✅ Recuperado</option>
+          <option value="Perdido"         ${rec==='Perdido'?'selected':''}>❌ Perdido</option>
+          <option value="Reembolsado"     ${rec==='Reembolsado'?'selected':''}>↩ Reembolsado</option>
+        </select>
+      </td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <input type="text" id="cb-obs-${idx}" value="${r._obs||''}" placeholder="obs..." 
+            style="width:110px;padding:4px 6px;font-size:11px;border:1px solid #1a1a1a;border-radius:6px;background:#0a0a0a;color:#888;font-family:inherit"
+            onblur="cbSalvarObs(${idx})">
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="11" class="p-sem-dados">Base vazia. Importe um relatório.</td></tr>';
+}
+
+function cbAtualizarRecuperacao(idx, valor) {
+  const base = cbGetBase();
+  if(!base[idx]) return;
+  base[idx].status_recuperacao = valor;
+  cbSaveBase(base);
+  cbRenderDash();
+}
+
+function cbSalvarObs(idx) {
+  const base = cbGetBase();
+  if(!base[idx]) return;
+  const el = document.getElementById('cb-obs-'+idx);
+  if(!el) return;
+  base[idx]._obs = el.value.trim();
+  cbSaveBase(base);
+}
+
+function cbLimparBase() {
+  if(!confirm('Isso vai apagar toda a base de chargebacks importada. Continuar?')) return;
+  cbSaveBase([]);
+  cbRenderBase();
+  cbRenderDash();
+}
+
+// ══════════════════════════════════════════════════════════
+// BUDGET CS MODULE
+// ══════════════════════════════════════════════════════════
+
+const BG_BUDGET_MENSAL = 2000;
+const BG_SENHA_GESTORA = 'RafaCellfy2021';
+let bgTipoSel = '';
+let bgGestoraLogada = false;
+
+// ─── STORAGE ─────────────────────────────────────────────
+function bgGetSolicitacoes() { try { return JSON.parse(localStorage.getItem('cellfy_budget_sol')) || []; } catch(e) { return []; } }
+function bgSaveSolicitacoes(d) { localStorage.setItem('cellfy_budget_sol', JSON.stringify(d)); }
+
+// ─── HELPERS ─────────────────────────────────────────────
+function bgMesKey(d) {
+  const dt = d ? new Date(d) : new Date();
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
+}
+function bgMesAtual() { return bgMesKey(new Date()); }
+function bgFmtBRL(v) {
+  const n = parseFloat(String(v||0).replace(',','.'));
+  if(isNaN(n)) return 'R$ 0,00';
+  return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function bgUsadoNoMes(mes) {
+  return bgGetSolicitacoes()
+    .filter(s => s.mes===mes && s.status==='Aprovado')
+    .reduce((acc,s) => acc + parseFloat(String(s.valor||0).replace(',','.')), 0);
+}
+function bgSaldoNoMes(mes) { return BG_BUDGET_MENSAL - bgUsadoNoMes(mes); }
+
+// ─── SUB-ABA NAV ─────────────────────────────────────────
+function budgetTrocarSub(sub, btn) {
+  ['solicitar','aprovar','painel'].forEach(s => {
+    const el = document.getElementById('budget-sub-'+s);
+    if(el) el.style.display = s===sub ? 'block' : 'none';
+  });
+  document.querySelectorAll('#tab-budget .sub-tab-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(sub==='solicitar') bgAtualizarSaldo();
+  if(sub==='aprovar') { bgRenderPendentes(); bgRenderHistorico(); }
+  if(sub==='painel') { bgPopularFiltroMes(); bgRenderPainel(); }
+}
+
+// ─── TIPO SELECT ─────────────────────────────────────────
+function bgSelTipo(btn) {
+  document.querySelectorAll('#bg-tipo-grid .tipo-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  bgTipoSel = btn.textContent.trim();
+  document.getElementById('bg-outro-wrap').style.display = bgTipoSel==='Outro' ? 'block' : 'none';
+}
+
+// ─── SOLICITANTE SELECTS ──────────────────────────────────
+function bgAtualizarSolicitanteSelects() {
+  const cfg = getCfg();
+  const sel = document.getElementById('bg-solicitante');
+  if(sel) {
+    sel.innerHTML = '<option value="">Selecione...</option>' + cfg.responsaveis.map(r=>`<option>${r}</option>`).join('');
+  }
+}
+
+// ─── SALDO NO FORM ────────────────────────────────────────
+function bgAtualizarSaldo() {
+  const saldo = bgSaldoNoMes(bgMesAtual());
+  const el = document.getElementById('bg-saldo-form');
+  if(el) {
+    el.textContent = bgFmtBRL(saldo);
+    el.style.color = saldo < 500 ? '#f87171' : saldo < 1000 ? '#fbbf24' : '#4ade80';
+  }
+}
+
+// ─── ENVIAR SOLICITAÇÃO ───────────────────────────────────
+function bgEnviarSolicitacao() {
+  const solicitante = document.getElementById('bg-solicitante').value;
+  const pedido      = document.getElementById('bg-pedido').value.trim();
+  const valorStr    = document.getElementById('bg-valor').value.trim();
+  const justif      = document.getElementById('bg-justificativa').value.trim();
+  const tipo        = bgTipoSel==='Outro'
+    ? (document.getElementById('bg-outro').value.trim() || 'Outro')
+    : bgTipoSel;
+
+  // Validação
+  document.getElementById('bg-msg-err').style.display='none';
+  document.getElementById('bg-msg-saldo').style.display='none';
+  document.getElementById('bg-msg-ok').style.display='none';
+
+  if(!solicitante || !pedido || !valorStr || !tipo || !justif) {
+    document.getElementById('bg-msg-err').style.display='block';
+    setTimeout(()=>document.getElementById('bg-msg-err').style.display='none',4000);
+    return;
+  }
+
+  const valor = parseFloat(valorStr.replace(',','.'));
+  const mes   = bgMesAtual();
+  const saldo = bgSaldoNoMes(mes);
+
+  if(valor > saldo) {
+    document.getElementById('bg-msg-saldo').style.display='block';
+    setTimeout(()=>document.getElementById('bg-msg-saldo').style.display='none',5000);
+    return;
+  }
+
+  const btn = document.getElementById('bg-btn-enviar');
+  btn.disabled=true; btn.textContent='Enviando...';
+
+  const sol = {
+    id:        Date.now(),
+    data:      new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    mes,
+    solicitante,
+    pedido,
+    cliente:   document.getElementById('bg-cliente').value.trim()||'—',
+    canal:     document.getElementById('bg-canal').value||'—',
+    tipo,
+    valor:     valor.toFixed(2).replace('.',','),
+    justificativa: justif,
+    obs:       document.getElementById('bg-obs').value.trim()||'—',
+    status:    'Pendente',
+    decidido_por: '',
+    motivo_negacao: '',
+    data_decisao: ''
+  };
+
+  const lista = bgGetSolicitacoes();
+  lista.push(sol);
+  bgSaveSolicitacoes(lista);
+
+  // Limpar form
+  ['bg-pedido','bg-cliente','bg-valor','bg-justificativa','bg-obs'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['bg-solicitante','bg-canal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.querySelectorAll('#bg-tipo-grid .tipo-btn').forEach(b=>b.classList.remove('sel'));
+  bgTipoSel='';
+  document.getElementById('bg-outro-wrap').style.display='none';
+  document.getElementById('bg-msg-ok').style.display='block';
+  setTimeout(()=>document.getElementById('bg-msg-ok').style.display='none',5000);
+  bgAtualizarSaldo();
+  btn.disabled=false; btn.textContent='Enviar solicitação';
+}
+
+// ─── SENHA GESTORA ────────────────────────────────────────
+function bgVerificarSenha() {
+  const v = document.getElementById('bg-senha').value;
+  if(v===BG_SENHA_GESTORA) {
+    bgGestoraLogada=true;
+    document.getElementById('bg-login').style.display='none';
+    document.getElementById('bg-aprovacao-wrap').style.display='block';
+    bgRenderPendentes();
+    bgRenderHistorico();
+    bgAtualizarCardsAprovacao();
+  } else {
+    document.getElementById('bg-senha-err').style.display='block';
+    document.getElementById('bg-senha').value='';
+  }
+}
+
+// ─── CARDS APROVAÇÃO ─────────────────────────────────────
+function bgAtualizarCardsAprovacao() {
+  const mes    = bgMesAtual();
+  const usado  = bgUsadoNoMes(mes);
+  const saldo  = bgSaldoNoMes(mes);
+  const pend   = bgGetSolicitacoes().filter(s=>s.status==='Pendente').length;
+  document.getElementById('bg-ap-budget').textContent   = bgFmtBRL(BG_BUDGET_MENSAL);
+  document.getElementById('bg-ap-usado').textContent    = bgFmtBRL(usado);
+  document.getElementById('bg-ap-saldo').textContent    = bgFmtBRL(saldo);
+  document.getElementById('bg-ap-pendentes').textContent = pend;
+}
+
+// ─── RENDER PENDENTES ─────────────────────────────────────
+function bgRenderPendentes() {
+  bgAtualizarCardsAprovacao();
+  const pendentes = bgGetSolicitacoes().filter(s=>s.status==='Pendente');
+  const cont = document.getElementById('bg-pendentes-lista');
+  if(pendentes.length===0) {
+    cont.innerHTML='<div style="text-align:center;padding:2rem;color:#333;font-size:13px;font-style:italic">Nenhuma solicitação pendente 🎉</div>';
+    return;
+  }
+  cont.innerHTML = pendentes.map(s=>`
+    <div style="background:#111;border:1px solid #222;border-radius:12px;padding:20px 24px;margin-bottom:16px" id="bg-card-${s.id}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="font-size:11px;color:#555">${s.data}</span>
+          <h4 style="font-size:15px;font-weight:600;color:#fff;margin:4px 0">Pedido ${s.pedido} — ${s.cliente}</h4>
+          <span style="font-size:12px;color:#888">${s.canal} · ${s.solicitante}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:22px;font-weight:700;color:#4ade80">${bgFmtBRL(s.valor)}</div>
+          <span class="p-badge pb-andamento">${s.tipo}</span>
+        </div>
+      </div>
+      <div style="background:#0a0a0a;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#888;line-height:1.6">
+        <span style="font-size:11px;color:#555;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Justificativa</span>
+        ${s.justificativa}
+        ${s.obs&&s.obs!=='—'?`<div style="margin-top:6px;font-size:12px;color:#555">Obs: ${s.obs}</div>`:''}
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <label style="display:block;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Motivo (se negar)</label>
+          <input type="text" id="bg-neg-motivo-${s.id}" placeholder="Opcional para aprovação..." style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #222;border-radius:8px;background:#0a0a0a;color:#fff;font-family:inherit">
+        </div>
+        <button onclick="bgDecidir(${s.id},'Aprovado')" style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#059669,#4ade80);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">✅ Aprovar</button>
+        <button onclick="bgDecidir(${s.id},'Negado')"   style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">❌ Negar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── DECIDIR ─────────────────────────────────────────────
+function bgDecidir(id, decisao) {
+  const lista = bgGetSolicitacoes();
+  const idx   = lista.findIndex(s=>s.id===id);
+  if(idx<0) return;
+
+  const motivo = (document.getElementById('bg-neg-motivo-'+id)||{value:''}).value.trim();
+  if(decisao==='Negado' && !motivo) {
+    alert('Informe o motivo da negação.');
+    return;
+  }
+
+  lista[idx].status         = decisao;
+  lista[idx].decidido_por   = 'Rafaela';
+  lista[idx].motivo_negacao = motivo;
+  lista[idx].data_decisao   = new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  bgSaveSolicitacoes(lista);
+
+  bgRenderPendentes();
+  bgRenderHistorico();
+  bgAtualizarCardsAprovacao();
+  bgAtualizarSaldo();
+}
+
+// ─── RENDER HISTÓRICO ─────────────────────────────────────
+function bgRenderHistorico() {
+  const mes  = bgMesAtual();
+  const hist = bgGetSolicitacoes().filter(s=>s.mes===mes && s.status!=='Pendente');
+  const tbody = document.getElementById('bg-historico-tbody');
+  const stCls = {'Aprovado':'pb-resolvido','Negado':'pb-cancelado'};
+  tbody.innerHTML = hist.slice().reverse().map(s=>`<tr>
+    <td style="color:#555;white-space:nowrap">${s.data}</td>
+    <td style="color:#a855f7;font-weight:500">${s.pedido}</td>
+    <td style="color:#aaa">${s.cliente}</td>
+    <td style="color:#888">${s.tipo}</td>
+    <td style="color:${s.status==='Aprovado'?'#4ade80':'#f87171'};font-weight:600">${bgFmtBRL(s.valor)}</td>
+    <td style="color:#666">${s.solicitante}</td>
+    <td><span class="p-badge ${stCls[s.status]||'pb-aberto'}">${s.status}</span></td>
+    <td style="color:#555">${s.decidido_por||'—'}</td>
+    <td style="color:#555;font-size:11px">${s.motivo_negacao||'—'}</td>
+  </tr>`).join('') || '<tr><td colspan="9" class="p-sem-dados">Sem histórico este mês</td></tr>';
+}
+
+// ─── PAINEL ───────────────────────────────────────────────
+function bgPopularFiltroMes() {
+  const sel = document.getElementById('bg-filtro-mes');
+  if(!sel) return;
+  const todas = bgGetSolicitacoes();
+  const meses = [...new Set(todas.map(s=>s.mes))].sort().reverse();
+  const atual = bgMesAtual();
+  if(!meses.includes(atual)) meses.unshift(atual);
+  sel.innerHTML = meses.map(m=>{
+    const [y,mo] = m.split('-');
+    const label = new Date(parseInt(y),parseInt(mo)-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    return `<option value="${m}" ${m===atual?'selected':''}>${label}</option>`;
+  }).join('');
+}
+
+function bgRenderPainel() {
+  const sel = document.getElementById('bg-filtro-mes');
+  const mes = sel ? sel.value : bgMesAtual();
+  const lista = bgGetSolicitacoes().filter(s=>s.mes===mes);
+
+  const usado  = lista.filter(s=>s.status==='Aprovado').reduce((a,s)=>a+parseFloat(String(s.valor||0).replace(',','.')),0);
+  const saldo  = BG_BUDGET_MENSAL - usado;
+  const pct    = Math.min(100, Math.round((usado/BG_BUDGET_MENSAL)*100));
+  const aprov  = lista.filter(s=>s.status==='Aprovado').length;
+  const negad  = lista.filter(s=>s.status==='Negado').length;
+  const pend   = lista.filter(s=>s.status==='Pendente').length;
+
+  document.getElementById('bgp-budget').textContent    = bgFmtBRL(BG_BUDGET_MENSAL);
+  document.getElementById('bgp-utilizado').textContent = bgFmtBRL(usado);
+  document.getElementById('bgp-saldo').textContent     = bgFmtBRL(saldo);
+  document.getElementById('bgp-pct').textContent       = pct+'%';
+  document.getElementById('bgp-total').textContent     = lista.length;
+  document.getElementById('bgp-aprovadas').textContent = aprov;
+  document.getElementById('bgp-negadas').textContent   = negad;
+  document.getElementById('bgp-pendentes').textContent = pend;
+  document.getElementById('bgp-count').textContent     = lista.length+' registros';
+
+  // Barra
+  const barra = document.getElementById('bgp-barra');
+  barra.style.width = pct+'%';
+  barra.style.background = pct>=90 ? 'linear-gradient(90deg,#dc2626,#f87171)' : pct>=70 ? 'linear-gradient(90deg,#d97706,#fbbf24)' : 'linear-gradient(90deg,#059669,#4ade80)';
+  document.getElementById('bgp-barra-label').textContent = bgFmtBRL(usado)+' / '+bgFmtBRL(BG_BUDGET_MENSAL);
+
+  // Por tipo
+  const porTipo = lista.filter(s=>s.status==='Aprovado').reduce((a,s)=>{ a[s.tipo]=(a[s.tipo]||0)+parseFloat(String(s.valor||0).replace(',','.')); return a; },{});
+  const maxTipo = Math.max(...Object.values(porTipo),1);
+  const elTipo = document.getElementById('bgp-por-tipo');
+  const tipoEntries = Object.entries(porTipo).sort((a,b)=>b[1]-a[1]);
+  elTipo.innerHTML = tipoEntries.length ? tipoEntries.map(([k,v])=>`
+    <div class="bar-row">
+      <span class="bar-label" title="${k}">${k}</span>
+      <div class="bar-wrap"><div class="bar-fill green" style="width:${Math.round((v/maxTipo)*100)}%"></div></div>
+      <span class="bar-count" style="min-width:80px;text-align:right;color:#4ade80">${bgFmtBRL(v)}</span>
+    </div>`).join('')
+  : '<div class="p-sem-dados">Sem dados</div>';
+
+  // Por solicitante
+  const porSol = lista.filter(s=>s.status==='Aprovado').reduce((a,s)=>{ a[s.solicitante]=(a[s.solicitante]||0)+parseFloat(String(s.valor||0).replace(',','.')); return a; },{});
+  const maxSol = Math.max(...Object.values(porSol),1);
+  const elSol  = document.getElementById('bgp-por-solicitante');
+  const solEntries = Object.entries(porSol).sort((a,b)=>b[1]-a[1]);
+  elSol.innerHTML = solEntries.length ? solEntries.map(([k,v])=>`
+    <div class="bar-row">
+      <span class="bar-label" title="${k}">${k}</span>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${Math.round((v/maxSol)*100)}%"></div></div>
+      <span class="bar-count" style="min-width:80px;text-align:right;color:#a855f7">${bgFmtBRL(v)}</span>
+    </div>`).join('')
+  : '<div class="p-sem-dados">Sem dados</div>';
+
+  // Tabela detalhada
+  const stCls = {'Aprovado':'pb-resolvido','Negado':'pb-cancelado','Pendente':'pb-andamento'};
+  const tbody = document.getElementById('bgp-tbody');
+  tbody.innerHTML = lista.slice().reverse().map(s=>`<tr>
+    <td style="color:#555;white-space:nowrap">${s.data}</td>
+    <td style="color:#a855f7;font-weight:500">${s.pedido}</td>
+    <td style="color:#aaa">${s.cliente}</td>
+    <td style="color:#666">${s.canal}</td>
+    <td style="color:#888">${s.tipo}</td>
+    <td style="color:${s.status==='Aprovado'?'#4ade80':s.status==='Negado'?'#f87171':'#fbbf24'};font-weight:600">${bgFmtBRL(s.valor)}</td>
+    <td style="color:#666">${s.solicitante}</td>
+    <td><span class="p-badge ${stCls[s.status]||'pb-aberto'}">${s.status}</span></td>
+    <td style="color:#555;font-size:11px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${s.justificativa}">${s.justificativa}</td>
+  </tr>`).join('') || '<tr><td colspan="9" class="p-sem-dados">Sem registros no mês selecionado</td></tr>';
+}
+
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 </body>
