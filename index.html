@@ -2494,7 +2494,7 @@ async function bgRenderHistorico() {
 }
 
 // ─── PAINEL ───────────────────────────────────────────────
-function bgPopularFiltroMes() {
+async function bgPopularFiltroMes() {
   const sel = document.getElementById('bg-filtro-mes');
   if(!sel) return;
   const todas = await bgGetSolicitacoes();
