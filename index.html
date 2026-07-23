@@ -1862,11 +1862,35 @@ function verificarSenha(){
 // CHARGEBACK MODULE
 // ══════════════════════════════════════════════════════════
 
-// ─── STORAGE ─────────────────────────────────────────────
-function cbGetBase() { try { return JSON.parse(localStorage.getItem('cellfy_cb_base')) || []; } catch(e) { return []; } }
-function cbSaveBase(data) { localStorage.setItem('cellfy_cb_base', JSON.stringify(data)); }
-function cbGetFila() { try { return JSON.parse(localStorage.getItem('cellfy_cb_fila')) || []; } catch(e) { return []; } }
-function cbSaveFila(data) { localStorage.setItem('cellfy_cb_fila', JSON.stringify(data)); }
+// ─── STORAGE (Google Sheets via Apps Script) ──────────────
+// Cache em memória para não bater no Sheets a cada render
+let _cbBaseCache = null;
+let _cbFilaCache = null;
+
+async function cbCarregarBase(forcar) {
+  if (_cbBaseCache && !forcar) return _cbBaseCache;
+  try {
+    const res  = await fetch(SCRIPT_URL + '?acao=listarCbBase');
+    const json = await res.json();
+    _cbBaseCache = json.dados || [];
+  } catch(e) { _cbBaseCache = _cbBaseCache || []; }
+  return _cbBaseCache;
+}
+async function cbCarregarFila(forcar) {
+  if (_cbFilaCache && !forcar) return _cbFilaCache;
+  try {
+    const res  = await fetch(SCRIPT_URL + '?acao=listarCbFila');
+    const json = await res.json();
+    _cbFilaCache = json.dados || [];
+  } catch(e) { _cbFilaCache = _cbFilaCache || []; }
+  return _cbFilaCache;
+}
+async function cbPost(payload) {
+  await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+  // Invalida cache após escrita
+  if (['cb_importar','cb_atualizar_recuperacao','cb_salvar_obs'].includes(payload.tipo_registro)) _cbBaseCache = null;
+  if (['cb_fila_registrar','cb_fila_remover'].includes(payload.tipo_registro)) _cbFilaCache = null;
+}
 
 let cbChartMensalInstance = null;
 let cbImportPendente = []; // rows prontos para confirmar
@@ -1891,9 +1915,10 @@ function cbFmtBRL(v) {
 }
 
 // ─── DASHBOARD ───────────────────────────────────────────
-function cbRenderDash() {
-  const base = cbGetBase();
-  const fila = cbGetFila();
+async function cbRenderDash() {
+  document.getElementById('cb-total').textContent = '…';
+  const base = await cbCarregarBase();
+  const fila = await cbCarregarFila();
 
   // KPIs
   const total = base.length;
@@ -2060,23 +2085,24 @@ function cbAnalisarImport() {
   document.getElementById('cb-import-confirmar').disabled = (novos.length===0);
 }
 
-function cbConfirmarImport() {
+async function cbConfirmarImport() {
   if(!cbImportPendente || cbImportPendente.length===0) return;
-  const base = cbGetBase();
-  // adiciona status_analise padrão
-  const agora = new Date().toLocaleDateString('pt-BR');
-  cbImportPendente.forEach(r => {
-    r.status_analise = r.status_analise || '';
-    r._importado_em  = agora;
-    r._obs           = '';
-  });
-  cbSaveBase([...base, ...cbImportPendente]);
-  cbImportPendente = [];
-  document.getElementById('cb-import-raw').value = '';
-  document.getElementById('cb-import-preview').style.display = 'none';
-  document.getElementById('cb-import-confirmar').disabled = true;
-  document.getElementById('cb-import-ok').style.display = 'block';
-  setTimeout(()=>document.getElementById('cb-import-ok').style.display='none',4000);
+  const btn = document.getElementById('cb-import-confirmar');
+  btn.disabled = true; btn.textContent = 'Importando…';
+  try {
+    await cbPost({ tipo_registro: 'cb_importar', registros: cbImportPendente });
+    await cbCarregarBase(true); // força reload
+    cbImportPendente = [];
+    document.getElementById('cb-import-raw').value = '';
+    document.getElementById('cb-import-preview').style.display = 'none';
+    document.getElementById('cb-import-ok').style.display = 'block';
+    setTimeout(()=>document.getElementById('cb-import-ok').style.display='none',4000);
+    cbRenderDash();
+  } catch(e) {
+    document.getElementById('cb-import-err').style.display='block';
+    setTimeout(()=>document.getElementById('cb-import-err').style.display='none',4000);
+  }
+  btn.textContent = '✅ Importar novos';
 }
 
 // ─── FILA DE ANÁLISE ─────────────────────────────────────
@@ -2087,7 +2113,7 @@ function cbAtualizarAnalistaSelect() {
   sel.innerHTML = '<option value="">Selecione...</option>' + cfg.responsaveis.map(r=>`<option>${r}</option>`).join('');
 }
 
-function cbRegistrarFila() {
+async function cbRegistrarFila() {
   const pedido  = document.getElementById('fa-pedido').value.trim();
   const decisao = document.getElementById('fa-decisao').value;
   if(!pedido || !decisao) {
@@ -2095,11 +2121,11 @@ function cbRegistrarFila() {
     setTimeout(()=>document.getElementById('fa-msg-err').style.display='none',3000);
     return;
   }
-  const fila = cbGetFila();
-  const base = cbGetBase();
-  const baseIds = new Set(base.map(r=>String(r.id_pedido||'').trim()));
-  const entrada = {
-    data:     new Date().toLocaleDateString('pt-BR'),
+  const btn = document.getElementById('fa-btn');
+  btn.disabled=true; btn.textContent='Registrando…';
+  const payload = {
+    tipo_registro: 'cb_fila_registrar',
+    data:     new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
     pedido,
     nome:     document.getElementById('fa-nome').value.trim(),
     valor:    document.getElementById('fa-valor').value.trim(),
@@ -2107,21 +2133,21 @@ function cbRegistrarFila() {
     motivo:   document.getElementById('fa-motivo').value.trim(),
     analista: document.getElementById('fa-analista').value,
     decisao,
-    obs:      document.getElementById('fa-obs').value.trim(),
-    virou_cb: baseIds.has(pedido) ? 'Sim' : 'Não'
+    obs:      document.getElementById('fa-obs').value.trim()
   };
-  fila.push(entrada);
-  cbSaveFila(fila);
+  await cbPost(payload);
+  await cbCarregarFila(true);
   ['fa-pedido','fa-nome','fa-valor','fa-motivo','fa-obs'].forEach(id=>document.getElementById(id).value='');
   ['fa-origem','fa-decisao','fa-analista'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('fa-msg-ok').style.display='block';
   setTimeout(()=>document.getElementById('fa-msg-ok').style.display='none',3000);
+  btn.disabled=false; btn.textContent='Registrar na fila';
   cbRenderFila();
 }
 
-function cbRenderFila() {
-  const fila   = cbGetFila();
-  const base   = cbGetBase();
+async function cbRenderFila() {
+  const fila   = await cbCarregarFila();
+  const base   = await cbCarregarBase();
   const baseIds = new Set(base.map(r=>String(r.id_pedido||'').trim()));
   const tbody  = document.getElementById('fa-tbody');
   document.getElementById('fa-count').textContent = fila.length+' registros';
@@ -2129,7 +2155,7 @@ function cbRenderFila() {
     'Aprovado':'pb-resolvido','Barrado':'pb-cancelado',
     'Aguardando comprovante':'pb-andamento','Em análise':'pb-aberto'
   };
-  tbody.innerHTML = fila.slice().reverse().map((r,idx)=>{
+  tbody.innerHTML = fila.slice().reverse().map(r=>{
     const virou = baseIds.has(String(r.pedido||'').trim());
     const virouBadge = virou
       ? '<span class="p-badge pb-cancelado">⚠ Sim</span>'
@@ -2143,37 +2169,32 @@ function cbRenderFila() {
       <td><span class="p-badge ${decCls[r.decisao]||'pb-aberto'}">${r.decisao||'—'}</span></td>
       <td style="color:#888">${r.analista||'—'}</td>
       <td>${virouBadge}</td>
-      <td><button onclick="cbRemoverFila(${fila.length-1-idx})" style="background:transparent;border:none;color:#444;cursor:pointer;font-size:14px" title="Remover">×</button></td>
+      <td><button onclick="cbRemoverFila('${r.id_registro||''}')" style="background:transparent;border:none;color:#444;cursor:pointer;font-size:14px" title="Remover">×</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="9" class="p-sem-dados">Nenhum pedido na fila de análise</td></tr>';
 }
 
-function cbRemoverFila(idx) {
-  const fila = cbGetFila();
-  fila.splice(idx,1);
-  cbSaveFila(fila);
+async function cbRemoverFila(id_registro) {
+  await cbPost({ tipo_registro: 'cb_fila_remover', id_registro });
+  await cbCarregarFila(true);
   cbRenderFila();
 }
 
 // ─── BASE CONSOLIDADA ─────────────────────────────────────
-function cbRenderBase() {
-  const base = cbGetBase();
+async function cbRenderBase() {
+  document.getElementById('cb-base-info').textContent = 'Carregando…';
+  const base = await cbCarregarBase(true);
   document.getElementById('cb-base-info').textContent = base.length+' registros';
   const tbody = document.getElementById('cb-base-tbody');
   const decCls = {
     'Aprovado':'pb-resolvido','Barrado':'pb-cancelado',
-    'Aguardando comprovante':'pb-andamento','Em análise':'pb-aberto',
-    '':'pb-aberto'
+    'Aguardando comprovante':'pb-andamento','Em análise':'pb-aberto','':'pb-aberto'
   };
-  const recCls = {
-    'Recuperado':'pb-resolvido','Perdido':'pb-cancelado',
-    'Ag. Confirmação':'pb-andamento','Reembolsado':'pb-aberto','':{} 
-  };
-  tbody.innerHTML = base.slice().reverse().map((r, iRev) => {
-    const idx = base.length - 1 - iRev;
-    const st  = r.status_analise||'—';
+  tbody.innerHTML = base.slice().reverse().map(r => {
+    const st    = r.status_analise||'—';
     const stCls = decCls[r.status_analise||''] || 'pb-aberto';
     const rec   = r.status_recuperacao||'';
+    const idEsc = String(r.id_pedido||'').replace(/'/g,"\\'");
     return `<tr>
       <td style="color:#a855f7;font-weight:500">${r.id_pedido||'—'}</td>
       <td style="color:#aaa">${r.nome||''} ${r.sobrenome||''}</td>
@@ -2185,7 +2206,7 @@ function cbRenderBase() {
       <td style="color:#555;white-space:nowrap">${r.criado_em||r.data_pagamento||'—'}</td>
       <td><span class="p-badge ${stCls}">${st}</span></td>
       <td>
-        <select onchange="cbAtualizarRecuperacao(${idx},this.value)"
+        <select onchange="cbAtualizarRecuperacao('${idEsc}',this.value)"
           style="padding:4px 8px;font-size:11px;border:1px solid #2a2a2a;border-radius:6px;background:#0a0a0a;color:${rec==='Recuperado'?'#4ade80':rec==='Perdido'?'#f87171':rec==='Ag. Confirmação'?'#fbbf24':rec==='Reembolsado'?'#818cf8':'#555'};font-family:inherit;cursor:pointer">
           <option value="" ${!rec?'selected':''}>— sem status —</option>
           <option value="Ag. Confirmação" ${rec==='Ag. Confirmação'?'selected':''}>⏳ Ag. Confirmação</option>
@@ -2195,38 +2216,27 @@ function cbRenderBase() {
         </select>
       </td>
       <td>
-        <div style="display:flex;gap:4px">
-          <input type="text" id="cb-obs-${idx}" value="${r._obs||''}" placeholder="obs..." 
-            style="width:110px;padding:4px 6px;font-size:11px;border:1px solid #1a1a1a;border-radius:6px;background:#0a0a0a;color:#888;font-family:inherit"
-            onblur="cbSalvarObs(${idx})">
-        </div>
+        <input type="text" id="cb-obs-${idEsc}" value="${(r._obs||'').replace(/"/g,'&quot;')}" placeholder="obs..."
+          style="width:110px;padding:4px 6px;font-size:11px;border:1px solid #1a1a1a;border-radius:6px;background:#0a0a0a;color:#888;font-family:inherit"
+          onblur="cbSalvarObs('${idEsc}',this.value)">
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="11" class="p-sem-dados">Base vazia. Importe um relatório.</td></tr>';
 }
 
-function cbAtualizarRecuperacao(idx, valor) {
-  const base = cbGetBase();
-  if(!base[idx]) return;
-  base[idx].status_recuperacao = valor;
-  cbSaveBase(base);
+async function cbAtualizarRecuperacao(id_pedido, valor) {
+  await cbPost({ tipo_registro: 'cb_atualizar_recuperacao', id_pedido, status_recuperacao: valor });
+  _cbBaseCache = null;
   cbRenderDash();
 }
 
-function cbSalvarObs(idx) {
-  const base = cbGetBase();
-  if(!base[idx]) return;
-  const el = document.getElementById('cb-obs-'+idx);
-  if(!el) return;
-  base[idx]._obs = el.value.trim();
-  cbSaveBase(base);
+async function cbSalvarObs(id_pedido, valor) {
+  await cbPost({ tipo_registro: 'cb_salvar_obs', id_pedido, _obs: valor });
+  _cbBaseCache = null;
 }
 
 function cbLimparBase() {
-  if(!confirm('Isso vai apagar toda a base de chargebacks importada. Continuar?')) return;
-  cbSaveBase([]);
-  cbRenderBase();
-  cbRenderDash();
+  alert('Para limpar a base, apague as linhas diretamente na aba CB_Base da planilha.');
 }
 
 // ══════════════════════════════════════════════════════════
@@ -2239,8 +2249,20 @@ let bgTipoSel = '';
 let bgGestoraLogada = false;
 
 // ─── STORAGE ─────────────────────────────────────────────
-function bgGetSolicitacoes() { try { return JSON.parse(localStorage.getItem('cellfy_budget_sol')) || []; } catch(e) { return []; } }
-function bgSaveSolicitacoes(d) { localStorage.setItem('cellfy_budget_sol', JSON.stringify(d)); }
+let _bgCache = null;
+async function bgGetSolicitacoes(forcar) {
+  if (_bgCache && !forcar) return _bgCache;
+  try {
+    const res  = await fetch(SCRIPT_URL + '?acao=listarBudget');
+    const json = await res.json();
+    _bgCache = json.dados || [];
+  } catch(e) { _bgCache = _bgCache || []; }
+  return _bgCache;
+}
+async function bgPost(payload) {
+  await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+  _bgCache = null; // invalida cache
+}
 
 // ─── HELPERS ─────────────────────────────────────────────
 function bgMesKey(d) {
@@ -2254,7 +2276,7 @@ function bgFmtBRL(v) {
   return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function bgUsadoNoMes(mes) {
-  return bgGetSolicitacoes()
+  return (_bgCache||[])
     .filter(s => s.mes===mes && s.status==='Aprovado')
     .reduce((acc,s) => acc + parseFloat(String(s.valor||0).replace(',','.')), 0);
 }
@@ -2291,7 +2313,8 @@ function bgAtualizarSolicitanteSelects() {
 }
 
 // ─── SALDO NO FORM ────────────────────────────────────────
-function bgAtualizarSaldo() {
+async function bgAtualizarSaldo() {
+  await bgGetSolicitacoes();
   const saldo = bgSaldoNoMes(bgMesAtual());
   const el = document.getElementById('bg-saldo-form');
   if(el) {
@@ -2301,7 +2324,7 @@ function bgAtualizarSaldo() {
 }
 
 // ─── ENVIAR SOLICITAÇÃO ───────────────────────────────────
-function bgEnviarSolicitacao() {
+async function bgEnviarSolicitacao() {
   const solicitante = document.getElementById('bg-solicitante').value;
   const pedido      = document.getElementById('bg-pedido').value.trim();
   const valorStr    = document.getElementById('bg-valor').value.trim();
@@ -2309,54 +2332,37 @@ function bgEnviarSolicitacao() {
   const tipo        = bgTipoSel==='Outro'
     ? (document.getElementById('bg-outro').value.trim() || 'Outro')
     : bgTipoSel;
-
-  // Validação
   document.getElementById('bg-msg-err').style.display='none';
   document.getElementById('bg-msg-saldo').style.display='none';
   document.getElementById('bg-msg-ok').style.display='none';
-
   if(!solicitante || !pedido || !valorStr || !tipo || !justif) {
     document.getElementById('bg-msg-err').style.display='block';
     setTimeout(()=>document.getElementById('bg-msg-err').style.display='none',4000);
     return;
   }
-
   const valor = parseFloat(valorStr.replace(',','.'));
   const mes   = bgMesAtual();
+  await bgGetSolicitacoes(); // garante cache atualizado para checagem de saldo
   const saldo = bgSaldoNoMes(mes);
-
   if(valor > saldo) {
     document.getElementById('bg-msg-saldo').style.display='block';
     setTimeout(()=>document.getElementById('bg-msg-saldo').style.display='none',5000);
     return;
   }
-
   const btn = document.getElementById('bg-btn-enviar');
   btn.disabled=true; btn.textContent='Enviando...';
-
-  const sol = {
-    id:        Date.now(),
-    data:      new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+  await bgPost({
+    tipo_registro: 'budget_solicitar',
     mes,
     solicitante,
     pedido,
-    cliente:   document.getElementById('bg-cliente').value.trim()||'—',
-    canal:     document.getElementById('bg-canal').value||'—',
+    cliente:       document.getElementById('bg-cliente').value.trim()||'—',
+    canal:         document.getElementById('bg-canal').value||'—',
     tipo,
-    valor:     valor.toFixed(2).replace('.',','),
+    valor:         valor.toFixed(2).replace('.',','),
     justificativa: justif,
-    obs:       document.getElementById('bg-obs').value.trim()||'—',
-    status:    'Pendente',
-    decidido_por: '',
-    motivo_negacao: '',
-    data_decisao: ''
-  };
-
-  const lista = bgGetSolicitacoes();
-  lista.push(sol);
-  bgSaveSolicitacoes(lista);
-
-  // Limpar form
+    obs:           document.getElementById('bg-obs').value.trim()||'—'
+  });
   ['bg-pedido','bg-cliente','bg-valor','bg-justificativa','bg-obs'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   ['bg-solicitante','bg-canal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   document.querySelectorAll('#bg-tipo-grid .tipo-btn').forEach(b=>b.classList.remove('sel'));
@@ -2364,6 +2370,7 @@ function bgEnviarSolicitacao() {
   document.getElementById('bg-outro-wrap').style.display='none';
   document.getElementById('bg-msg-ok').style.display='block';
   setTimeout(()=>document.getElementById('bg-msg-ok').style.display='none',5000);
+  await bgGetSolicitacoes(true);
   bgAtualizarSaldo();
   btn.disabled=false; btn.textContent='Enviar solicitação';
 }
@@ -2396,10 +2403,24 @@ function bgAtualizarCardsAprovacao() {
   document.getElementById('bg-ap-pendentes').textContent = pend;
 }
 
+// ─── CARDS APROVAÇÃO ──────────────────────────────────────
+async function bgAtualizarCardsAprovacao() {
+  const lista = await bgGetSolicitacoes(true);
+  const mes   = bgMesAtual();
+  const usado = bgUsadoNoMes(mes);
+  const saldo = bgSaldoNoMes(mes);
+  const pend  = lista.filter(s=>s.status==='Pendente').length;
+  document.getElementById('bg-ap-budget').textContent    = bgFmtBRL(BG_BUDGET_MENSAL);
+  document.getElementById('bg-ap-usado').textContent     = bgFmtBRL(usado);
+  document.getElementById('bg-ap-saldo').textContent     = bgFmtBRL(saldo);
+  document.getElementById('bg-ap-pendentes').textContent = pend;
+}
+
 // ─── RENDER PENDENTES ─────────────────────────────────────
-function bgRenderPendentes() {
+async function bgRenderPendentes() {
+  const lista    = await bgGetSolicitacoes(true);
   bgAtualizarCardsAprovacao();
-  const pendentes = bgGetSolicitacoes().filter(s=>s.status==='Pendente');
+  const pendentes = lista.filter(s=>s.status==='Pendente');
   const cont = document.getElementById('bg-pendentes-lista');
   if(pendentes.length===0) {
     cont.innerHTML='<div style="text-align:center;padding:2rem;color:#333;font-size:13px;font-style:italic">Nenhuma solicitação pendente 🎉</div>';
@@ -2428,41 +2449,35 @@ function bgRenderPendentes() {
           <label style="display:block;font-size:11px;color:#555;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px">Motivo (se negar)</label>
           <input type="text" id="bg-neg-motivo-${s.id}" placeholder="Opcional para aprovação..." style="width:100%;padding:8px 10px;font-size:13px;border:1px solid #222;border-radius:8px;background:#0a0a0a;color:#fff;font-family:inherit">
         </div>
-        <button onclick="bgDecidir(${s.id},'Aprovado')" style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#059669,#4ade80);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">✅ Aprovar</button>
-        <button onclick="bgDecidir(${s.id},'Negado')"   style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">❌ Negar</button>
+        <button onclick="bgDecidir('${s.id}','Aprovado')" style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#059669,#4ade80);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">✅ Aprovar</button>
+        <button onclick="bgDecidir('${s.id}','Negado')"   style="padding:10px 20px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">❌ Negar</button>
       </div>
     </div>
   `).join('');
 }
 
 // ─── DECIDIR ─────────────────────────────────────────────
-function bgDecidir(id, decisao) {
-  const lista = bgGetSolicitacoes();
-  const idx   = lista.findIndex(s=>s.id===id);
-  if(idx<0) return;
-
+async function bgDecidir(id, decisao) {
   const motivo = (document.getElementById('bg-neg-motivo-'+id)||{value:''}).value.trim();
-  if(decisao==='Negado' && !motivo) {
-    alert('Informe o motivo da negação.');
-    return;
-  }
-
-  lista[idx].status         = decisao;
-  lista[idx].decidido_por   = 'Rafaela';
-  lista[idx].motivo_negacao = motivo;
-  lista[idx].data_decisao   = new Date().toLocaleDateString('pt-BR')+' '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  bgSaveSolicitacoes(lista);
-
+  if(decisao==='Negado' && !motivo) { alert('Informe o motivo da negação.'); return; }
+  await bgPost({
+    tipo_registro:  'budget_decidir',
+    id:             String(id),
+    status:         decisao,
+    decidido_por:   'Rafaela',
+    motivo_negacao: motivo
+  });
+  await bgGetSolicitacoes(true);
   bgRenderPendentes();
   bgRenderHistorico();
-  bgAtualizarCardsAprovacao();
   bgAtualizarSaldo();
 }
 
 // ─── RENDER HISTÓRICO ─────────────────────────────────────
-function bgRenderHistorico() {
-  const mes  = bgMesAtual();
-  const hist = bgGetSolicitacoes().filter(s=>s.mes===mes && s.status!=='Pendente');
+async function bgRenderHistorico() {
+  const lista = await bgGetSolicitacoes();
+  const mes   = bgMesAtual();
+  const hist  = lista.filter(s=>s.mes===mes && s.status!=='Pendente');
   const tbody = document.getElementById('bg-historico-tbody');
   const stCls = {'Aprovado':'pb-resolvido','Negado':'pb-cancelado'};
   tbody.innerHTML = hist.slice().reverse().map(s=>`<tr>
@@ -2482,7 +2497,7 @@ function bgRenderHistorico() {
 function bgPopularFiltroMes() {
   const sel = document.getElementById('bg-filtro-mes');
   if(!sel) return;
-  const todas = bgGetSolicitacoes();
+  const todas = await bgGetSolicitacoes();
   const meses = [...new Set(todas.map(s=>s.mes))].sort().reverse();
   const atual = bgMesAtual();
   if(!meses.includes(atual)) meses.unshift(atual);
@@ -2493,10 +2508,11 @@ function bgPopularFiltroMes() {
   }).join('');
 }
 
-function bgRenderPainel() {
-  const sel = document.getElementById('bg-filtro-mes');
-  const mes = sel ? sel.value : bgMesAtual();
-  const lista = bgGetSolicitacoes().filter(s=>s.mes===mes);
+async function bgRenderPainel() {
+  const sel  = document.getElementById('bg-filtro-mes');
+  const mes  = sel ? sel.value : bgMesAtual();
+  const todas = await bgGetSolicitacoes(true);
+  const lista = todas.filter(s=>s.mes===mes);
 
   const usado  = lista.filter(s=>s.status==='Aprovado').reduce((a,s)=>a+parseFloat(String(s.valor||0).replace(',','.')),0);
   const saldo  = BG_BUDGET_MENSAL - usado;
